@@ -1,0 +1,46 @@
+# --- Secrets ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# --- Node ---
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+npm-debug.log*
+
+# --- App data (uploaded invoices, generated menus) ---
+storage/
+uploads/
+generated/
+backend/storage/
+*.generated.pdf
+
+# --- Real data (never commit unless explicitly approved) ---
+data/private/
+
+# --- Docker volumes ---
+pgdata/
+docker-data/
+
+# --- OS / editors ---
+.DS_Store
+.idea/
+.vscode/
+*.swp
