@@ -1,0 +1,47 @@
+{
+  "_comment": "PLACEHOLDER demo data. Replace with the restaurant's actual menu. Prices in ILS; cost is pre-VAT per bottle.",
+  "restaurant": "מסעדת דמו",
+  "suppliers": [
+    {"name": "יבואן דמו א'", "contact_name": "דני", "phone": "03-0000000"},
+    {"name": "יבואן דמו ב'", "contact_name": "מיכל", "phone": "04-0000000"},
+    {"name": "יקב ישיר (דמו)", "contact_name": "רוני", "phone": "09-0000000"}
+  ],
+  "wines": [
+    {"producer": "Champagne Billecart-Salmon", "name": "Brut Réserve", "vintage": null, "color": "sparkling", "country": "צרפת", "region": "Champagne", "grapes": "Pinot Noir, Chardonnay, Meunier", "section": "מבעבעים", "bottle_price": 690, "glass_price": 135, "cost": 245, "stock": 12, "supplier": 0},
+    {"producer": "Bisol", "name": "Crede Prosecco Superiore", "vintage": null, "color": "sparkling", "country": "איטליה", "region": "Valdobbiadene", "grapes": "Glera", "section": "מבעבעים", "bottle_price": 240, "glass_price": 52, "cost": 68, "stock": 18, "supplier": 1},
+    {"producer": "Yarden", "name": "Blanc de Blancs", "vintage": 2017, "color": "sparkling", "country": "ישראל", "region": "Golan Heights", "grapes": "Chardonnay", "section": "מבעבעים", "bottle_price": 320, "glass_price": null, "cost": 105, "stock": 9, "supplier": 2},
+    {"producer": "Raventós i Blanc", "name": "de Nit Rosé", "vintage": 2021, "color": "sparkling", "country": "ספרד", "region": "Conca del Riu Anoia", "grapes": "Xarel·lo, Macabeu, Monastrell", "section": "מבעבעים", "bottle_price": 290, "glass_price": null, "cost": 92, "stock": 6, "supplier": 0},
+
+    {"producer": "Domaine Vacheron", "name": "Sancerre Les Romains", "vintage": 2022, "color": "white", "country": "צרפת", "region": "Loire", "grapes": "Sauvignon Blanc", "section": "לבנים", "bottle_price": 420, "glass_price": null, "cost": 140, "stock": 8, "supplier": 0},
+    {"producer": "Domaine William Fèvre", "name": "Chablis", "vintage": 2022, "color": "white", "country": "צרפת", "region": "Burgundy", "grapes": "Chardonnay", "section": "לבנים", "bottle_price": 340, "glass_price": 72, "cost": 108, "stock": 15, "supplier": 0},
+    {"producer": "Tzora Vineyards", "name": "Shoresh White", "vintage": 2023, "color": "white", "country": "ישראל", "region": "Judean Hills", "grapes": "Sauvignon Blanc", "section": "לבנים", "bottle_price": 260, "glass_price": 58, "cost": 78, "stock": 20, "supplier": 2},
+    {"producer": "Recanati", "name": "Marawi", "vintage": 2023, "color": "white", "country": "ישראל", "region": "Judean Hills", "grapes": "Marawi", "section": "לבנים", "bottle_price": 230, "glass_price": null, "cost": 70, "stock": 11, "supplier": 1},
+    {"producer": "Dr. Loosen", "name": "Wehlener Sonnenuhr Riesling Kabinett", "vintage": 2022, "color": "white", "country": "גרמניה", "region": "Mosel", "grapes": "Riesling", "section": "לבנים", "bottle_price": 280, "glass_price": null, "cost": 88, "stock": 7, "supplier": 1},
+    {"producer": "Pieropan", "name": "Soave Classico", "vintage": 2023, "color": "white", "country": "איטליה", "region": "Veneto", "grapes": "Garganega", "section": "לבנים", "bottle_price": 210, "glass_price": 48, "cost": 60, "stock": 24, "supplier": 1},
+    {"producer": "Gaia Wines", "name": "Assyrtiko Wild Ferment", "vintage": 2022, "color": "white", "country": "יוון", "region": "Santorini", "grapes": "Assyrtiko", "section": "לבנים", "bottle_price": 360, "glass_price": null, "cost": 118, "stock": 5, "supplier": 0},
+    {"producer": "Vitkin", "name": "Grenache Blanc", "vintage": 2023, "color": "white", "country": "ישראל", "region": "Judean Plains", "grapes": "Grenache Blanc", "section": "לבנים", "bottle_price": 220, "glass_price": null, "cost": 66, "stock": 10, "supplier": 2},
+
+    {"producer": "Château d'Esclans", "name": "Whispering Angel", "vintage": 2023, "color": "rose", "country": "צרפת", "region": "Provence", "grapes": "Grenache, Cinsault, Rolle", "section": "רוזה", "bottle_price": 290, "glass_price": 62, "cost": 85, "stock": 22, "supplier": 0},
+    {"producer": "Domaine du Castel", "name": "Rosé du Castel", "vintage": 2024, "color": "rose", "country": "ישראל", "region": "Judean Hills", "grapes": "Merlot, Cabernet Franc", "section": "רוזה", "bottle_price": 240, "glass_price": null, "cost": 74, "stock": 14, "supplier": 2},
+
+    {"producer": "Radikon", "name": "Slatnik", "vintage": 2020, "color": "orange", "country": "איטליה", "region": "Friuli", "grapes": "Chardonnay, Friulano", "section": "כתומים", "bottle_price": 380, "glass_price": null, "cost": 128, "stock": 4, "supplier": 1},
+    {"producer": "Jascha", "name": "Orange Chenin", "vintage": 2022, "color": "orange", "country": "ישראל", "region": "Galilee", "grapes": "Chenin Blanc", "section": "כתומים", "bottle_price": 250, "glass_price": 56, "cost": 76, "stock": 9, "supplier": 2},
+
+    {"producer": "Domaine du Castel", "name": "Grand Vin", "vintage": 2020, "color": "red", "country": "ישראל", "region": "Judean Hills", "grapes": "Cabernet Sauvignon, Merlot, Petit Verdot", "section": "אדומים", "bottle_price": 620, "glass_price": null, "cost": 210, "stock": 10, "supplier": 2},
+    {"producer": "Yarden", "name": "Cabernet Sauvignon", "vintage": 2020, "color": "red", "country": "ישראל", "region": "Golan Heights", "grapes": "Cabernet Sauvignon", "section": "אדומים", "bottle_price": 340, "glass_price": 74, "cost": 110, "stock": 16, "supplier": 2},
+    {"producer": "Clos de Gat", "name": "Sycra Syrah", "vintage": 2019, "color": "red", "country": "ישראל", "region": "Judean Hills", "grapes": "Syrah", "section": "אדומים", "bottle_price": 560, "glass_price": null, "cost": 190, "stock": 5, "supplier": 2},
+    {"producer": "Tabor", "name": "Adama Carignan", "vintage": 2021, "color": "red", "country": "ישראל", "region": "Galilee", "grapes": "Carignan", "section": "אדומים", "bottle_price": 210, "glass_price": 48, "cost": 62, "stock": 25, "supplier": 1},
+    {"producer": "Château Talbot", "name": "Saint-Julien Grand Cru Classé", "vintage": 2016, "color": "red", "country": "צרפת", "region": "Bordeaux", "grapes": "Cabernet Sauvignon, Merlot", "section": "אדומים", "bottle_price": 890, "glass_price": null, "cost": 330, "stock": 3, "supplier": 0},
+    {"producer": "Domaine Faiveley", "name": "Bourgogne Pinot Noir", "vintage": 2021, "color": "red", "country": "צרפת", "region": "Burgundy", "grapes": "Pinot Noir", "section": "אדומים", "bottle_price": 330, "glass_price": 70, "cost": 104, "stock": 12, "supplier": 0},
+    {"producer": "E. Guigal", "name": "Côtes du Rhône", "vintage": 2020, "color": "red", "country": "צרפת", "region": "Rhône", "grapes": "Syrah, Grenache, Mourvèdre", "section": "אדומים", "bottle_price": 220, "glass_price": 52, "cost": 64, "stock": 30, "supplier": 1},
+    {"producer": "G.D. Vajra", "name": "Barolo Albe", "vintage": 2019, "color": "red", "country": "איטליה", "region": "Piedmont", "grapes": "Nebbiolo", "section": "אדומים", "bottle_price": 520, "glass_price": null, "cost": 175, "stock": 6, "supplier": 1},
+    {"producer": "Isole e Olena", "name": "Chianti Classico", "vintage": 2021, "color": "red", "country": "איטליה", "region": "Tuscany", "grapes": "Sangiovese", "section": "אדומים", "bottle_price": 310, "glass_price": 66, "cost": 98, "stock": 13, "supplier": 1},
+    {"producer": "Bodegas Muga", "name": "Rioja Reserva", "vintage": 2019, "color": "red", "country": "ספרד", "region": "Rioja", "grapes": "Tempranillo, Garnacha", "section": "אדומים", "bottle_price": 290, "glass_price": null, "cost": 90, "stock": 11, "supplier": 0},
+    {"producer": "Catena Zapata", "name": "Malbec Argentino", "vintage": 2020, "color": "red", "country": "ארגנטינה", "region": "Mendoza", "grapes": "Malbec", "section": "אדומים", "bottle_price": 480, "glass_price": null, "cost": 160, "stock": 4, "supplier": 0},
+    {"producer": "Flam", "name": "Noble", "vintage": 2019, "color": "red", "country": "ישראל", "region": "Judean Hills", "grapes": "Cabernet Sauvignon, Merlot", "section": "אדומים", "bottle_price": 590, "glass_price": null, "cost": 200, "stock": 0, "supplier": 2, "sold_out": true},
+
+    {"producer": "Château Suduiraut", "name": "Sauternes", "vintage": 2017, "color": "dessert", "country": "צרפת", "region": "Sauternes", "grapes": "Sémillon, Sauvignon Blanc", "section": "קינוח", "bottle_price": 520, "glass_price": 68, "cost": 170, "stock": 4, "supplier": 0, "bottle_size_ml": 375},
+    {"producer": "Yarden", "name": "Heightswine", "vintage": 2019, "color": "dessert", "country": "ישראל", "region": "Golan Heights", "grapes": "Gewürztraminer", "section": "קינוח", "bottle_price": 290, "glass_price": 55, "cost": 90, "stock": 6, "supplier": 2, "bottle_size_ml": 375},
+    {"producer": "Graham's", "name": "10 Year Old Tawny Port", "vintage": null, "color": "fortified", "country": "פורטוגל", "region": "Douro", "grapes": "Touriga Nacional, Touriga Franca", "section": "מחוזקים", "bottle_price": 420, "glass_price": 45, "cost": 120, "stock": 5, "supplier": 1}
+  ]
+}

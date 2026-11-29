@@ -10,7 +10,7 @@ class Restaurant(IdMixin, TimestampMixin, Base):
 
     name: Mapped[str] = mapped_column(String(200))
 
-    users: Mapped[list["User"]] = relationship(back_populates="restaurant")
+    users: Mapped[list["User"]] = relationship(back_populates="restaurant", passive_deletes=True)
 
 
 class User(IdMixin, TenantMixin, TimestampMixin, Base):
