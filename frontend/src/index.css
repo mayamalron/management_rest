@@ -1,0 +1,32 @@
+@import "tailwindcss";
+@import "@fontsource/heebo/400.css";
+@import "@fontsource/heebo/500.css";
+@import "@fontsource/heebo/700.css";
+
+@theme {
+  --font-sans: "Heebo", system-ui, sans-serif;
+  --color-wine-50: #fbf4f5;
+  --color-wine-100: #f5e3e6;
+  --color-wine-200: #e9c3ca;
+  --color-wine-600: #8a2a40;
+  --color-wine-700: #6f2134;
+  --color-wine-800: #5b1a2b;
+  --color-wine-900: #3f1220;
+  --color-paper: #faf8f5;
+}
+
+html {
+  background: var(--color-paper);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  @apply font-sans text-stone-900 antialiased;
+}
+
+/* Prices and numbers read left-to-right even inside RTL text. */
+.num {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,30 @@
+import { Navigate, Route, Routes } from "react-router";
+import { AppLayout } from "./components/AppLayout";
+import { RequireAuth } from "./components/RequireAuth";
+import { he } from "./i18n/he";
+import { LoginPage } from "./pages/LoginPage";
+import { NotFoundPage, PlaceholderPage } from "./pages/PlaceholderPage";
+import { WinesPage } from "./pages/WinesPage";
+
+export function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route
+        element={
+          <RequireAuth>
+            <AppLayout />
+          </RequireAuth>
+        }
+      >
+        <Route index element={<Navigate to="/wines" replace />} />
+        <Route path="/wines" element={<WinesPage />} />
+        <Route path="/menu" element={<PlaceholderPage title={he.nav.menu} phase={3} />} />
+        <Route path="/invoices" element={<PlaceholderPage title={he.nav.invoices} phase={4} />} />
+        <Route path="/sales" element={<PlaceholderPage title={he.nav.sales} phase={5} />} />
+        <Route path="/pricing" element={<PlaceholderPage title={he.nav.pricing} phase={6} />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
+  );
+}

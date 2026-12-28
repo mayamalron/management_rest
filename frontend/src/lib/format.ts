@@ -1,0 +1,27 @@
+export const TIMEZONE = "Asia/Jerusalem";
+
+const dateParts = new Intl.DateTimeFormat("en-GB", {
+  timeZone: TIMEZONE,
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+});
+
+/** DD/MM/YYYY in Israel time. Accepts a Date or an ISO string. */
+export function formatDate(value: Date | string): string {
+  const d = typeof value === "string" ? new Date(value) : value;
+  const p = Object.fromEntries(dateParts.formatToParts(d).map((x) => [x.type, x.value]));
+  return `${p.day}/${p.month}/${p.year}`;
+}
+
+/**
+ * Format an ILS amount. Money arrives from the API as a decimal string ("250.00");
+ * we only format it here and never do arithmetic on it in the browser.
+ */
+export function formatILS(amount: string | null | undefined): string {
+  if (amount == null || amount === "") return "";
+  const [intPart = "0", frac = "00"] = amount.split(".");
+  const grouped = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const decimals = /^0*$/.test(frac) ? "" : `.${frac.padEnd(2, "0").slice(0, 2)}`;
+  return `₪${grouped}${decimals}`;
+}
