@@ -29,7 +29,7 @@ Requirements: Docker Desktop.
 ```bash
 cp .env.example .env          # then edit: set passwords and a long random JWT_SECRET
 docker compose up -d --build  # starts db, api (runs migrations on start) and web
-docker compose exec api python -m app.seed   # demo restaurant, owner user, 31 wines, menu
+docker compose exec api python -m app.seed   # restaurant, owner user, 64 wines, menu
 ```
 
 - App: http://localhost:5173 — log in with `SEED_OWNER_EMAIL` / `SEED_OWNER_PASSWORD` from your `.env`.
@@ -73,7 +73,7 @@ backend/
     core/       # settings, db + tenant scoping, security, time helpers
     models/     # SQLAlchemy models (all SPEC §4 tables)
     schemas/    # Pydantic request/response models
-    seed/       # `python -m app.seed` + demo_menu.json (placeholder data)
+    seed/       # `python -m app.seed` + menu.json (the restaurant's wine menu)
   alembic/      # migrations
   tests/
   fixtures/     # anonymized sample invoices (phase 4)
@@ -85,6 +85,6 @@ docker-compose.yml
 .env.example
 ```
 
-## Demo data
+## Seed data
 
-`backend/app/seed/demo_menu.json` currently holds **placeholder** wines. It will be replaced with the restaurant's actual wine list.
+`backend/app/seed/menu.json` holds the restaurant's short rotating wine menu (64 wines), transcribed from the printed menu. The menu has no costs, stock, suppliers or glass prices, so those start empty. A wine whose vintage isn't printed is stored without one.

@@ -39,7 +39,7 @@ class Wine(IdMixin, TenantMixin, TimestampMixin, Base):
 
     producer: Mapped[str] = mapped_column(String(200))
     name: Mapped[str] = mapped_column(String(300))
-    vintage: Mapped[int | None] = mapped_column(SmallInteger)  # NULL = NV (non-vintage)
+    vintage: Mapped[int | None] = mapped_column(SmallInteger)  # NULL = not specified
     color: Mapped[WineColor] = mapped_column(str_enum(WineColor, "wine_color"))
     country: Mapped[str | None] = mapped_column(String(100))
     region: Mapped[str | None] = mapped_column(String(200))
@@ -49,10 +49,6 @@ class Wine(IdMixin, TenantMixin, TimestampMixin, Base):
 
     costs: Mapped[list["WineCost"]] = relationship(back_populates="wine")
     listings: Mapped[list["MenuListing"]] = relationship(back_populates="wine")
-
-    @property
-    def vintage_label(self) -> str:
-        return str(self.vintage) if self.vintage else "NV"
 
 
 class WineCost(IdMixin, TenantMixin, TimestampMixin, Base):

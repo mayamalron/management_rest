@@ -1,4 +1,4 @@
-"""Seed a demo restaurant: `python -m app.seed` (add `--reset` to wipe and recreate it).
+"""Seed the restaurant from its menu: `python -m app.seed` (`--reset` wipes and recreates it).
 
 Idempotent: if the owner user already exists, nothing is changed (unless --reset).
 The owner's email/password come from SEED_OWNER_EMAIL / SEED_OWNER_PASSWORD.
@@ -30,7 +30,7 @@ from app.models import (
     WineCost,
 )
 
-DATA_FILE = Path(__file__).with_name("demo_menu.json")
+DATA_FILE = Path(__file__).with_name("menu.json")
 
 
 def seed(db: Session, owner_email: str, owner_password: str, data: dict) -> Restaurant:
@@ -71,16 +71,20 @@ def seed(db: Session, owner_email: str, owner_password: str, data: dict) -> Rest
         db.add(wine)
         db.flush()
 
-        supplier = suppliers[w["supplier"]]
-        db.add(
-            WineCost(
-                restaurant_id=rid,
-                wine_id=wine.id,
-                supplier_id=supplier.id,
-                unit_cost=Decimal(str(w["cost"])),
-                cost_date=today,
+        # Cost, supplier and stock are optional: a printed menu doesn't include them.
+        if w.get("cost") is not None:
+            supplier_index = w.get("supplier")
+            db.add(
+                WineCost(
+                    restaurant_id=rid,
+                    wine_id=wine.id,
+                    supplier_id=(
+                        suppliers[supplier_index].id if supplier_index is not None else None
+                    ),
+                    unit_cost=Decimal(str(w["cost"])),
+                    cost_date=today,
+                )
             )
-        )
         if w.get("stock"):
             db.add(
                 StockMovement(
