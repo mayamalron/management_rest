@@ -84,10 +84,11 @@ function WineRow({ wine: w }: { wine: Wine }) {
   return (
     <li className={`flex items-start justify-between gap-4 py-3 ${soldOut ? "opacity-55" : ""}`}>
       <div className="min-w-0">
-        {/* Latin wine names inside RTL: isolate them so punctuation stays put. */}
-        <div className="font-medium" dir="auto">
+        {/* Isolate each name (Hebrew or Latin) so mixed directions and punctuation stay put.
+            No dir="auto" here: it ignores <bdi> text and would lay Hebrew rows out left-to-right. */}
+        <div className="font-medium">
           <bdi>{w.producer}</bdi> · <bdi>{w.name}</bdi>{" "}
-          <span className="num text-stone-500">{w.vintage ?? he.wines.nv}</span>
+          {w.vintage && <span className="num text-stone-500">{w.vintage}</span>}
         </div>
         <div className="text-sm text-stone-500">
           {[w.region, w.country].filter(Boolean).map((part, i) => (

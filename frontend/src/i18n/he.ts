@@ -37,7 +37,6 @@ export const he = {
     bottle: "בקבוק",
     glass: "כוס",
     notOnMenu: "לא בתפריט",
-    nv: "NV",
   },
   common: {
     loading: "טוען…",
