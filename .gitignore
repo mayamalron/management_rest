@@ -44,3 +44,9 @@ docker-data/
 .idea/
 .vscode/
 *.swp
+
+# --- Licensed fonts (public repo: do not commit) ---
+menu_templates/**/*.woff
+menu_templates/**/*.woff2
+menu_templates/**/*.otf
+menu_templates/**/*.ttf
