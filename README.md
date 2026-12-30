@@ -9,9 +9,9 @@ See [SPEC.md](SPEC.md) for the full product & technical spec.
 | Phase | Scope | Status |
 |---|---|---|
 | 1 | Foundation: Docker, FastAPI, Postgres, Alembic, auth, RTL app shell, seed | ✅ Done |
-| 2 | Wines, suppliers, menu listings CRUD; sold-out flow | ✅ Done (in review) |
-| 3 | Menu PDF: booklet template, preview, ordering, history | ✅ Done (in review) |
-| 4 | Invoice upload → AI extraction → review → confirm | Not started |
+| 2 | Wines, suppliers, menu listings CRUD; sold-out flow | ✅ Done |
+| 3 | Menu PDF: booklet template, preview, ordering, history | ✅ Done |
+| 4 | Invoice upload → AI extraction → review → confirm | ✅ Done (in review) |
 | 5 | Sales & stock dashboard | Not started |
 | 6 | Pricing assistant | Not started |
 
@@ -42,7 +42,12 @@ docker compose exec api python -m app.seed   # restaurant, owner user, 114 wines
 - **יינות:** search the list, add a wine, or tap one to edit its details, menu section and prices.
 - **אזלו:** one tap marks a wine sold out, with undo. "סימון מרובה" records several at once, dated yesterday or today.
 - **תפריט:** preview the printed menu, produce the PDF, and open earlier ones. "הגדרות הדפסה" sets the cover title and the page format; "שינוי סדר" sets the order of sections, countries and wines. Sold-out wines are left out.
+- **חשבוניות:** upload a PDF or photo of a supplier invoice. The AI reads it, and you check the result next to the original: fields worth checking are marked, and each line is an existing wine, a new wine, or left out. Nothing changes in stock or costs until you confirm. After that the app offers to put new wines on the menu at a suggested price, and to bring back wines that were sold out. Owners and sommeliers only.
 - **ספקים:** supplier contact details. On a phone it is under "עוד".
+
+### Reading invoices with AI
+
+Put an Anthropic API key in `.env` (`ANTHROPIC_API_KEY`) and run `docker compose up -d`. Each invoice is sent to the Claude API and billed to that key. Without a key, invoices can be uploaded and filled in by hand.
 
 After pulling a new version, run `docker compose up -d --build`: it installs new dependencies (from phase 3, headless Chromium for the PDF) and applies new migrations.
 
@@ -55,6 +60,9 @@ docker compose exec web npm test               # frontend unit/component tests
 docker compose exec web npm run typecheck
 docker compose exec web npm run lint
 ```
+
+Tests use a fake AI. To check the real one against the sample invoices (needs a key and costs a little):
+`docker compose exec -e RUN_AI_TESTS=1 api pytest tests/test_ai_live.py`
 
 ## Database migrations
 
@@ -75,6 +83,9 @@ A test (`test_models_match_migrations`) fails if a model changes without a migra
 - **Permissions.** Owners and sommeliers edit wines, prices and suppliers. Staff can view them and mark wines sold out or available.
 - **Cost history** (`wine_costs`) and **stock** (`stock_movements`, stock = sum of deltas) are append-only ledgers.
 - **Menu PDF.** `menu_templates/default` (Jinja2, CSS, a pagination script and assets) becomes one self-contained HTML page, printed to PDF by headless Chromium (Playwright). The in-app preview is the same page in a sandboxed frame. To change the design, edit that folder; it needs no rebuild. See its [DESIGN.md](menu_templates/default/DESIGN.md).
+- **Invoices.** `uploaded → extracted → reviewed → confirmed`, or `failed` (can be read again or filled in by hand). The original file and the AI's raw output are kept. Confirming is one transaction: it creates the supplier and new wines and adds `wine_costs` and `received` movements. A confirmed invoice can't be changed, and the same number from the same supplier can't be received twice.
+- **AI.** Behind the `InvoiceAI` interface (`app/ai/client.py`). It only copies what is printed; all arithmetic (VAT, totals, suggested prices) is in `app/services/invoice_math.py`. Costs are stored per bottle before VAT. A general discount on an invoice is flagged but not spread over the wines.
+- **Matching lines to wines** (`app/services/wine_matching.py`): first what a person confirmed for the same text from that supplier, then similar text, then the AI.
 - **Page formats.** A5 booklet pages in fold order (default, like the restaurant's own file), the same booklet as A4 landscape spreads, plain A4, or a custom size. Booklets have a multiple of 4 pages; text shrinks by up to 10% only if that saves pages.
 - **Files** are kept behind `app/core/storage.py` (a Docker volume for now), so they can move to S3. Every PDF stays in the history (`generated_menus`).
 - **Time.** Timestamps are stored as UTC `timestamptz`; shown as DD/MM/YYYY in Asia/Jerusalem.
@@ -85,7 +96,8 @@ A test (`test_models_match_migrations`) fails if a model changes without a migra
 ```
 backend/
   app/
-    api/        # routers: auth, users, wines, suppliers, listings (sold-out), menu
+    ai/         # AI client behind an interface, prompts, output schemas
+    api/        # routers: auth, users, wines, suppliers, listings (sold-out), menu, invoices
     core/       # settings, db + tenant scoping, security, time helpers
     models/     # SQLAlchemy models (all SPEC §4 tables)
     pdf/        # HTML to PDF with headless Chromium
@@ -93,7 +105,7 @@ backend/
     seed/       # `python -m app.seed` + menu.json (the restaurant's wine menu)
   alembic/      # migrations
   tests/
-  fixtures/     # anonymized sample invoices (phase 4)
+  fixtures/     # made-up sample invoices
 frontend/
   src/          # api/, components/, pages/, i18n/, lib/
 menu_templates/
