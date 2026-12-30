@@ -8,7 +8,7 @@ from sqlalchemy import func, select
 
 from app.core.timeutil import format_date_he
 from app.models import Base, MenuListing, MenuPriceHistory, StockMovement, User, Wine, WineCost
-from app.seed.__main__ import DATA_FILE, seed
+from app.seed.__main__ import DATA_FILE, add_missing, seed
 
 
 def test_models_match_migrations(connection):
@@ -27,7 +27,7 @@ def test_seed_loads_the_restaurant_menu(db):
     r = seed(db, "Seed-Owner@Example.com", "pw-for-test", data)
     db.flush()
 
-    assert _count(db, Wine, r) == len(data["wines"]) == 64
+    assert _count(db, Wine, r) == len(data["wines"]) == 114
     owner = db.scalar(select(User).where(User.restaurant_id == r.id))
     assert owner.email == "seed-owner@example.com"
 
@@ -36,15 +36,16 @@ def test_seed_loads_the_restaurant_menu(db):
         .where(MenuListing.restaurant_id == r.id)
         .group_by(MenuListing.section)
     ).all()
-    # Counts and price totals of each section of the printed menu.
+    # Counts and price totals of each section, checked against the printed menus.
     assert {s: (n, total) for s, n, total in sections} == {
-        "לבנים": (32, Decimal(6702)),
+        "לבנים": (60, Decimal(13377)),
         "מבעבעים": (4, Decimal(1731)),
-        "רוזה": (4, Decimal(689)),
-        "כתום": (4, Decimal(1102)),
-        "אדום": (20, Decimal(4347)),
+        "רוזה": (8, Decimal(1424)),
+        "כתום": (6, Decimal(1488)),
+        "אדומים": (35, Decimal(9732)),
     }
-    assert _count(db, MenuPriceHistory, r) == 64
+    # One wine has no printed price, so it is not on the menu.
+    assert _count(db, MenuPriceHistory, r) == 113
     # The menu doesn't list costs or stock, so none may be invented.
     assert _count(db, WineCost, r) == 0
     assert _count(db, StockMovement, r) == 0
@@ -73,6 +74,30 @@ def test_seed_supports_cost_stock_supplier_and_sold_out(db):
     assert stock == Decimal(6)
     sold_out = select(MenuListing).where(MenuListing.restaurant_id == r.id, MenuListing.sold_out)
     assert db.scalars(sold_out).one().sold_out_at is not None
+
+
+def test_add_missing_keeps_existing_wines_as_they_are(db):
+    wine = {"producer": "P", "name": "N", "color": "red", "section": "אדום", "bottle_price": 200}
+    base = {"restaurant": "בדיקה", "suppliers": [], "wines": [wine | {"sold_out": True}]}
+    r = seed(db, "missing@example.com", "pw-for-test", base)
+    db.flush()
+    wines = [
+        wine | {"name": "חדש", "section": "אדומים"},
+        wine | {"section": "אדומים", "bottle_price": 999},
+        wine | {"name": "בלי מחיר", "bottle_price": None},
+    ]
+    assert add_missing(db, r, base | {"wines": wines}) == 2
+    assert add_missing(db, r, base | {"wines": wines}) == 0  # safe to run again
+    db.flush()
+    stmt = (
+        select(Wine.name, MenuListing)
+        .join(Wine.listing)
+        .where(Wine.restaurant_id == r.id)
+        .order_by(MenuListing.display_order)
+    )
+    rows = [(n, m.section, m.bottle_price, m.sold_out) for n, m in db.execute(stmt)]
+    assert rows == [("חדש", "אדומים", 200, False), ("N", "אדומים", 200, True)]
+    assert _count(db, MenuPriceHistory, r) == 2
 
 
 def test_hebrew_date_format():

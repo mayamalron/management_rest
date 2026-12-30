@@ -1,0 +1,40 @@
+<!doctype html>
+{# Self-contained: fonts, CSS, logo and script are inlined, so preview and PDF are identical.
+   The script (paginate.js) builds the pages from the two <template> elements below. #}
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ menu.title }}</title>
+<style>
+{{ font_css }}
+@page { size: {{ sheet.width_mm }}mm {{ sheet.height_mm }}mm; margin: 0; }
+:root { --page-w: {{ page.width_mm }}mm; --page-h: {{ page.height_mm }}mm; --base: {{ page.scale }}; --fit: 1; }
+{{ css }}
+</style>
+</head>
+<body data-imposition="{{ imposition }}" data-folded="{{ 'true' if folded else 'false' }}">
+<main id="sheets"></main>
+<template id="cover">
+  <div class="cover">{% if logo %}<div class="logo">{{ logo }}</div>{% endif %}<div class="title">{{ menu.title }}</div></div>
+</template>
+<template id="list">
+{% for section in menu.sections %}
+  <section>
+    <h2>{{ section.name }}</h2>
+    {% for group in section.groups %}
+    <div class="group">
+      {% if group.country %}<h3>{{ group.country }}</h3>{% endif %}
+      {% for wine in group.wines %}
+      <p class="row">{% for part in wine.parts[:-1] %}<bdi>{{ part }}</bdi>. {% endfor %}<span class="end"><bdi>{{ wine.parts[-1] }}</bdi>.<span class="price">{% if wine.glass %}כוס <bdi>{{ wine.glass }}</bdi> / {% endif %}<bdi>{{ wine.bottle }}</bdi></span></span></p>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </section>
+{% endfor %}
+</template>
+<script>
+{{ script }}
+</script>
+</body>
+</html>

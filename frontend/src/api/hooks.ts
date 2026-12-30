@@ -1,12 +1,25 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, api } from "./client";
-import type { Me, PricePoint, Supplier, SupplierInput, Wine, WineInput } from "./types";
+import type {
+  GeneratedMenu,
+  Me,
+  Menu,
+  MenuSection,
+  MenuSettings,
+  PricePoint,
+  Supplier,
+  SupplierInput,
+  Wine,
+  WineInput,
+} from "./types";
 
 export const queryKeys = {
   me: ["me"] as const,
   wines: ["wines"] as const,
   prices: (wineId: string) => ["wines", wineId, "prices"] as const,
   suppliers: ["suppliers"] as const,
+  menu: ["menu"] as const,
+  menuPreview: ["menu", "preview"] as const,
 };
 
 /** Current user, or null when not logged in. */
@@ -150,3 +163,54 @@ export function useDeleteSupplier() {
     onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.suppliers }),
   });
 }
+
+// The menu depends on every wine, so it is always reloaded when shown (staleTime 0).
+export function useMenu() {
+  return useQuery({ queryKey: queryKeys.menu, queryFn: () => api<Menu>("/menu"), staleTime: 0 });
+}
+
+/** The menu as a self-contained HTML document. */
+export function useMenuPreview() {
+  return useQuery({
+    queryKey: queryKeys.menuPreview,
+    queryFn: () => api<string>("/menu/preview"),
+    staleTime: 0,
+  });
+}
+
+function useMenuMutation<In, Out>(send: (input: In) => Promise<Out>) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: send,
+    onSettled: () => qc.invalidateQueries({ queryKey: queryKeys.menu }),
+  });
+}
+
+export function useSaveMenuSettings() {
+  return useMenuMutation((body: MenuSettings) =>
+    api<MenuSettings>("/menu/settings", { method: "PUT", body: JSON.stringify(body) }),
+  );
+}
+
+export function useSaveMenuOrder() {
+  const qc = useQueryClient();
+  return useMenuMutation(async (sections: MenuSection[]) => {
+    await api<void>("/menu/order", {
+      method: "PUT",
+      body: JSON.stringify({
+        sections: sections.map((s) => ({
+          name: s.name,
+          by_country: s.by_country,
+          listing_ids: s.wines.map((w) => w.listing_id),
+        })),
+      }),
+    });
+    void qc.invalidateQueries({ queryKey: queryKeys.wines, exact: true });
+  });
+}
+
+export function useGenerateMenu() {
+  return useMenuMutation<void, GeneratedMenu>(() => api<GeneratedMenu>("/menu/pdfs", { method: "POST" }));
+}
+
+export const menuFileUrl = (id: string) => `/api/menu/pdfs/${id}/file`;
