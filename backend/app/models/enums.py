@@ -17,6 +17,13 @@ class WineColor(StrEnum):
     fortified = "fortified"
 
 
+class PageFormat(StrEnum):
+    booklet_a5 = "booklet_a5"  # A5 pages in fold order, as sent to print until now
+    booklet_a4 = "booklet_a4"  # the same booklet, two pages per landscape A4 side
+    a4 = "a4"
+    custom = "custom"
+
+
 class InvoiceStatus(StrEnum):
     uploaded = "uploaded"
     extracted = "extracted"

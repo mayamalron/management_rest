@@ -26,6 +26,7 @@ from alembic import command  # noqa: E402
 from app.api.deps import current_user  # noqa: E402
 from app.core import db as db_module  # noqa: E402
 from app.core.security import CSRF_COOKIE, CSRF_HEADER, hash_password  # noqa: E402
+from app.core.storage import LocalStorage, get_storage  # noqa: E402
 from app.main import create_app  # noqa: E402
 from app.models import MenuListing, Restaurant, Role, User, Wine, WineColor  # noqa: E402
 
@@ -102,7 +103,7 @@ def _echo(user: User = Depends(current_user)) -> dict[str, str]:
 
 
 @pytest.fixture
-def app(connection, monkeypatch):
+def app(connection, monkeypatch, tmp_path):
     application = create_app()
     application.include_router(_test_router)
 
@@ -114,6 +115,7 @@ def app(connection, monkeypatch):
             s.close()
 
     application.dependency_overrides[db_module.get_db] = override_get_db
+    application.dependency_overrides[get_storage] = lambda: LocalStorage(tmp_path)
     monkeypatch.setattr("app.main.SessionLocal", lambda: _session(connection))
     return application
 

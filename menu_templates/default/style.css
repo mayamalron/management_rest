@@ -1,0 +1,65 @@
+/* Measured from the restaurant's printed A5 menu (see DESIGN.md). Lengths are the printed
+   points times --base (page size) and, for text, --fit (slight shrink to save pages). */
+:root {
+  --ink: #004538;
+  --t: calc(var(--base) * var(--fit));
+  --line: calc(16pt * var(--t));
+}
+*, ::before, ::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body {
+  color: var(--ink);
+  font-family: "Simpler", "Menu Heebo Hebrew", "Menu Heebo Latin", sans-serif;
+  font-weight: 700;
+}
+#sheets { width: max-content; }
+.sheet { display: flex; background: #fff; overflow: hidden; break-after: page; }
+.sheet:last-child { break-after: auto; }
+
+.page { position: relative; width: var(--page-w); height: var(--page-h); overflow: hidden; }
+/* Double rule at the top and the bottom: 3pt, a 2pt gap, 1pt. */
+.page::before, .page::after {
+  content: "";
+  position: absolute;
+  inset-inline: calc(28.35pt * var(--base));
+  height: calc(6pt * var(--base));
+  border-top: calc(3pt * var(--base)) solid;
+  border-bottom: calc(1pt * var(--base)) solid;
+}
+.page::before { top: calc(22.35pt * var(--base)); }
+.page::after { bottom: calc(22.35pt * var(--base)); }
+
+.body {
+  position: absolute;
+  top: calc(30pt * var(--base));
+  bottom: calc(36pt * var(--base));
+  inset-inline: calc(28.35pt * var(--base));
+  display: flex;
+  flex-direction: column;
+}
+h2, h3, .row { line-height: var(--line); letter-spacing: 0.02em; flex: none; }
+h2 { font-size: calc(18pt * var(--t)); margin-block: var(--line); }
+h3 { font-size: calc(14pt * var(--t)); margin-top: var(--line); }
+h2 + h3 { margin-top: 0; }
+.body > :first-child { margin-top: 0; }
+.row { font-size: calc(10pt * var(--t)); }
+.end, .price { white-space: nowrap; }
+.price { margin-inline-start: calc(8pt * var(--t)); }
+.more { font-size: 0.7em; }
+
+.cover {
+  position: absolute;
+  inset-inline: 0;
+  top: 46.4%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.logo svg { display: block; width: calc(85.1pt * var(--base)); }
+.title { font-size: calc(12pt * var(--base)); line-height: calc(16pt * var(--base)); letter-spacing: 0.03em; }
+
+/* On-screen preview only. */
+@media screen {
+  #sheets { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; width: auto; padding: 8px; }
+  .sheet { box-shadow: 0 1px 6px rgb(0 0 0 / 0.2); }
+}

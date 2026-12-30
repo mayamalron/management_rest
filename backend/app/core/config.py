@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     app_timezone: str = "Asia/Jerusalem"
     cors_origins: str = "http://localhost:5173"
 
+    storage_dir: str = "/app/storage"
+    menu_templates_dir: str = "/menu_templates"
+
     anthropic_api_key: str | None = None
     anthropic_model: str | None = None
 

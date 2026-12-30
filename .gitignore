@@ -50,6 +50,7 @@ menu_templates/**/*.woff
 menu_templates/**/*.woff2
 menu_templates/**/*.otf
 menu_templates/**/*.ttf
+!menu_templates/default/fonts/heebo-*.woff2
 frontend/public/fonts/*.woff
 frontend/public/fonts/*.woff2
 frontend/public/fonts/*.otf

@@ -7,6 +7,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     UV_PROJECT_ENVIRONMENT=/opt/venv \
     UV_LINK_MODE=copy \
     PATH="/opt/venv/bin:$PATH" \
+    PLAYWRIGHT_BROWSERS_PATH=/opt/playwright \
     TZ=Asia/Jerusalem
 
 WORKDIR /app
@@ -14,6 +15,11 @@ WORKDIR /app
 # Dependencies first (cached layer); the venv lives outside /app so the dev bind-mount doesn't hide it.
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-install-project
+
+# Headless Chromium renders the menu PDF. Playwright's Node needs libatomic.
+RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 \
+    && playwright install --with-deps --only-shell chromium \
+    && rm -rf /var/lib/apt/lists/*
 
 COPY . .
 
