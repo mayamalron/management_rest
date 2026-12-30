@@ -3,6 +3,8 @@ import { AppLayout, MorePage } from "./components/AppLayout";
 import { RequireAuth } from "./components/RequireAuth";
 import { he } from "./i18n/he";
 import { LoginPage } from "./pages/LoginPage";
+import { MenuOrderPage } from "./pages/MenuOrderPage";
+import { MenuPage } from "./pages/MenuPage";
 import { NotFoundPage, PlaceholderPage } from "./pages/PlaceholderPage";
 import { SoldOutPage } from "./pages/SoldOutPage";
 import { SupplierFormPage, SuppliersPage } from "./pages/SuppliersPage";
@@ -29,7 +31,8 @@ export function App() {
         <Route path="/suppliers/new" element={<SupplierFormPage />} />
         <Route path="/suppliers/:id" element={<SupplierFormPage />} />
         <Route path="/more" element={<MorePage />} />
-        <Route path="/menu" element={<PlaceholderPage title={he.nav.menu} phase={3} />} />
+        <Route path="/menu" element={<MenuPage />} />
+        <Route path="/menu/order" element={<MenuOrderPage />} />
         <Route path="/invoices" element={<PlaceholderPage title={he.nav.invoices} phase={4} />} />
         <Route path="/sales" element={<PlaceholderPage title={he.nav.sales} phase={5} />} />
         <Route path="/pricing" element={<PlaceholderPage title={he.nav.pricing} phase={6} />} />

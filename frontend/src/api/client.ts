@@ -34,7 +34,9 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 
   const res = await fetch(`/api${path}`, { ...init, method, headers, credentials: "same-origin" });
   if (res.status === 204) return undefined as T;
-  const body = res.headers.get("content-type")?.includes("json") ? await res.json() : null;
+  const type = res.headers.get("content-type") ?? "";
+  if (res.ok && type.includes("html")) return (await res.text()) as T;
+  const body = type.includes("json") ? await res.json() : null;
   if (!res.ok) throw new ApiError(res.status, body?.detail ?? body);
   return body as T;
 }

@@ -61,6 +61,16 @@ export const TruckIcon = (p: P) => (
     <circle cx="17" cy="18" r="1.8" />
   </svg>
 );
+export const UpIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M6 15l6-6 6 6" />
+  </svg>
+);
+export const DownIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M6 9l6 6 6-6" />
+  </svg>
+);
 export const MoreIcon = (p: P) => (
   <svg {...base} {...p}>
     <path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth={3} />
