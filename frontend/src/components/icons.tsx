@@ -48,3 +48,21 @@ export const LogoutIcon = (p: P) => (
     <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10" />
   </svg>
 );
+export const SoldOutIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M5.7 5.7l12.6 12.6" />
+  </svg>
+);
+export const TruckIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M3 6h11v11H3zM14 10h4l3 3v4h-7" />
+    <circle cx="7" cy="18" r="1.8" />
+    <circle cx="17" cy="18" r="1.8" />
+  </svg>
+);
+export const MoreIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth={3} />
+  </svg>
+);

@@ -122,4 +122,4 @@ def test_owner_only_endpoint(client, make_tenant):
     login(client, t.owner.email)
     r = client.get("/api/users")
     assert r.status_code == 200
-    assert {u["email"] for u in r.json()} == {t.owner.email, t.sommelier.email}
+    assert {u["email"] for u in r.json()} == {t.owner.email, t.sommelier.email, t.staff.email}

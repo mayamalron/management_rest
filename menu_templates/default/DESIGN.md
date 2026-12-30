@@ -27,3 +27,11 @@ Order within a section is the printed order (`display_order`), not alphabetical.
 The PDF embeds only a subset of Simpler, so it can't supply the font. Add licensed Regular and Bold
 files (WOFF2 or OTF) before phase 3. This repository is public: don't commit the font files here
 unless the license allows it.
+
+## Food menu (same house style)
+Seen in the printed food menu; useful for the logo and for the later kitchen module.
+- A5 portrait, 148 × 210 mm. Simpler Bold, same green.
+- The BOB logo sits on the top double rule, at the left. The logo is needed as a vector file (SVG).
+- Rows: `dish. ingredient. ingredient. price`, with the price right after the text.
+- Happy hour is printed at the bottom: 18:00-19:00, 30% off all food and wine. Sales (phase 5) and
+  margins (phase 6) must therefore use the price actually charged, not the menu price.

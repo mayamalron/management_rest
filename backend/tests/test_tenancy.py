@@ -22,7 +22,7 @@ def test_api_lists_only_own_wines(client, make_tenant):
     login(client, a.owner.email)
     wines = client.get("/api/wines").json()
     assert [w["id"] for w in wines] == [str(a.wine.id)]
-    assert wines[0]["listings"][0]["bottle_price"] == "250.00"
+    assert wines[0]["listing"]["bottle_price"] == "250.00"
 
     login(client, b.owner.email)
     assert [w["id"] for w in client.get("/api/wines").json()] == [str(b.wine.id)]
@@ -32,7 +32,7 @@ def test_api_lists_only_own_users(client, make_tenant):
     a, _b = make_tenant("a"), make_tenant("b")
     login(client, a.owner.email)
     emails = {u["email"] for u in client.get("/api/users").json()}
-    assert emails == {a.owner.email, a.sommelier.email}
+    assert emails == {a.owner.email, a.sommelier.email, a.staff.email}
 
 
 def test_scoped_session_filters_selects_get_and_relationships(new_session, make_tenant):

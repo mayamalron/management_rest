@@ -2,7 +2,17 @@ import type { ComponentType, SVGProps } from "react";
 import { NavLink, Outlet } from "react-router";
 import { useLogout, useMe } from "../api/hooks";
 import { he } from "../i18n/he";
-import { ChartIcon, GlassIcon, InvoiceIcon, LogoutIcon, MenuIcon, TagIcon } from "./icons";
+import {
+  ChartIcon,
+  GlassIcon,
+  InvoiceIcon,
+  LogoutIcon,
+  MenuIcon,
+  MoreIcon,
+  SoldOutIcon,
+  TagIcon,
+  TruckIcon,
+} from "./icons";
 
 interface NavItem {
   to: string;
@@ -10,13 +20,19 @@ interface NavItem {
   icon: ComponentType<SVGProps<SVGSVGElement>>;
 }
 
-export const NAV_ITEMS: NavItem[] = [
+const MAIN_ITEMS: NavItem[] = [
   { to: "/wines", label: he.nav.wines, icon: GlassIcon },
+  { to: "/sold-out", label: he.nav.soldOut, icon: SoldOutIcon },
   { to: "/menu", label: he.nav.menu, icon: MenuIcon },
   { to: "/invoices", label: he.nav.invoices, icon: InvoiceIcon },
+];
+/** On a phone these sit under the "more" tab. */
+const MORE_ITEMS: NavItem[] = [
+  { to: "/suppliers", label: he.nav.suppliers, icon: TruckIcon },
   { to: "/sales", label: he.nav.sales, icon: ChartIcon },
   { to: "/pricing", label: he.nav.pricing, icon: TagIcon },
 ];
+const PHONE_TABS: NavItem[] = [...MAIN_ITEMS, { to: "/more", label: he.nav.more, icon: MoreIcon }];
 
 /**
  * Responsive shell. Desktop: side navigation on the start (right) side.
@@ -30,18 +46,18 @@ export function AppLayout() {
     <div className="min-h-dvh md:flex">
       <aside className="hidden md:flex md:w-60 md:shrink-0 md:flex-col md:border-e md:border-stone-200 md:bg-white">
         <div className="px-5 py-6">
-          <div className="text-lg font-bold text-wine-800">{he.appName}</div>
+          <div className="font-display text-lg font-bold text-brand-800">{he.appName}</div>
           {me && <div className="mt-1 text-sm text-stone-500">{me.restaurant.name}</div>}
         </div>
         <nav aria-label={he.appName} className="flex flex-1 flex-col gap-1 px-3">
-          {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+          {[...MAIN_ITEMS, ...MORE_ITEMS].map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] transition-colors ${
                   isActive
-                    ? "bg-wine-50 font-medium text-wine-800"
+                    ? "bg-brand-50 font-medium text-brand-800"
                     : "text-stone-600 hover:bg-stone-100"
                 }`
               }
@@ -60,7 +76,7 @@ export function AppLayout() {
             <button
               type="button"
               onClick={() => logout.mutate()}
-              className="mt-3 inline-flex items-center gap-2 text-stone-600 hover:text-wine-700"
+              className="mt-3 inline-flex items-center gap-2 text-stone-600 hover:text-brand-700"
             >
               <LogoutIcon className="size-4" />
               {he.auth.logout}
@@ -72,7 +88,7 @@ export function AppLayout() {
       {/* Phone header */}
       <header className="sticky top-0 z-10 flex items-center justify-between border-b border-stone-200 bg-white/95 px-4 py-3 backdrop-blur md:hidden">
         <div>
-          <div className="font-bold text-wine-800">{he.appName}</div>
+          <div className="font-display font-bold text-brand-800">{he.appName}</div>
           {me && <div className="text-xs text-stone-500">{me.restaurant.name}</div>}
         </div>
         <button
@@ -94,13 +110,13 @@ export function AppLayout() {
         aria-label={he.appName}
         className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-stone-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
       >
-        {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+        {PHONE_TABS.map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
             className={({ isActive }) =>
               `flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] ${
-                isActive ? "text-wine-800" : "text-stone-500"
+                isActive ? "text-brand-800" : "text-stone-500"
               }`
             }
           >
@@ -109,6 +125,25 @@ export function AppLayout() {
           </NavLink>
         ))}
       </nav>
+    </div>
+  );
+}
+
+/** Phone "more" tab: links to the sections that don't fit in the bottom bar. */
+export function MorePage() {
+  return (
+    <div className="mx-auto max-w-4xl">
+      <h1 className="mb-4 text-2xl font-bold text-brand-900">{he.nav.more}</h1>
+      <ul className="divide-y divide-stone-200 rounded-xl border border-stone-200 bg-white">
+        {MORE_ITEMS.map(({ to, label, icon: Icon }) => (
+          <li key={to}>
+            <NavLink to={to} className="flex items-center gap-3 px-4 py-4 text-stone-800">
+              <Icon className="size-5 text-brand-700" />
+              {label}
+            </NavLink>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

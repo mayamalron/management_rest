@@ -34,9 +34,29 @@ export interface Listing {
   section: string;
   bottle_price: string;
   glass_price: string | null;
+  display_order: number;
   is_active: boolean;
   sold_out: boolean;
+  sold_out_at: string | null;
 }
+
+export interface PricePoint {
+  id: string;
+  bottle_price: string;
+  glass_price: string | null;
+  changed_at: string;
+}
+
+export interface Supplier {
+  id: string;
+  name: string;
+  contact_name: string | null;
+  phone: string | null;
+  email: string | null;
+  notes: string | null;
+}
+
+export type SupplierInput = Omit<Supplier, "id">;
 
 export interface Wine {
   id: string;
@@ -48,5 +68,21 @@ export interface Wine {
   region: string | null;
   grapes: string | null;
   bottle_size_ml: number;
-  listings: Listing[];
+  notes: string | null;
+  /** The wine's place on the menu; null if it was never on it. */
+  listing: Listing | null;
+}
+
+export interface WineInput {
+  producer: string;
+  name: string;
+  vintage: number | null;
+  color: WineColor;
+  country: string;
+  region: string;
+  grapes: string;
+  bottle_size_ml: number;
+  notes: string;
+  /** null leaves the current listing unchanged. */
+  listing: Pick<Listing, "section" | "bottle_price" | "glass_price" | "is_active"> | null;
 }

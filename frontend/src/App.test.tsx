@@ -24,9 +24,8 @@ const wines: Wine[] = [
     region: "Rhône",
     grapes: "Syrah",
     bottle_size_ml: 750,
-    listings: [
-      { id: "l1", section: "אדומים", bottle_price: "250.00", glass_price: "55.00", is_active: true, sold_out: false },
-    ],
+    notes: null,
+    listing: { id: "l1", section: "אדומים", bottle_price: "250.00", glass_price: "55.00", display_order: 10, is_active: true, sold_out: false, sold_out_at: null },
   },
   {
     id: "w2",
@@ -38,9 +37,8 @@ const wines: Wine[] = [
     region: "Champagne",
     grapes: null,
     bottle_size_ml: 750,
-    listings: [
-      { id: "l2", section: "מבעבעים", bottle_price: "690.00", glass_price: null, is_active: true, sold_out: true },
-    ],
+    notes: null,
+    listing: { id: "l2", section: "מבעבעים", bottle_price: "690.00", glass_price: null, display_order: 10, is_active: true, sold_out: true, sold_out_at: "2026-12-01T20:00:00Z" },
   },
 ];
 

@@ -1,9 +1,12 @@
 import { Navigate, Route, Routes } from "react-router";
-import { AppLayout } from "./components/AppLayout";
+import { AppLayout, MorePage } from "./components/AppLayout";
 import { RequireAuth } from "./components/RequireAuth";
 import { he } from "./i18n/he";
 import { LoginPage } from "./pages/LoginPage";
 import { NotFoundPage, PlaceholderPage } from "./pages/PlaceholderPage";
+import { SoldOutPage } from "./pages/SoldOutPage";
+import { SupplierFormPage, SuppliersPage } from "./pages/SuppliersPage";
+import { WineFormPage } from "./pages/WineFormPage";
 import { WinesPage } from "./pages/WinesPage";
 
 export function App() {
@@ -19,6 +22,13 @@ export function App() {
       >
         <Route index element={<Navigate to="/wines" replace />} />
         <Route path="/wines" element={<WinesPage />} />
+        <Route path="/wines/new" element={<WineFormPage />} />
+        <Route path="/wines/:id" element={<WineFormPage />} />
+        <Route path="/sold-out" element={<SoldOutPage />} />
+        <Route path="/suppliers" element={<SuppliersPage />} />
+        <Route path="/suppliers/new" element={<SupplierFormPage />} />
+        <Route path="/suppliers/:id" element={<SupplierFormPage />} />
+        <Route path="/more" element={<MorePage />} />
         <Route path="/menu" element={<PlaceholderPage title={he.nav.menu} phase={3} />} />
         <Route path="/invoices" element={<PlaceholderPage title={he.nav.invoices} phase={4} />} />
         <Route path="/sales" element={<PlaceholderPage title={he.nav.sales} phase={5} />} />

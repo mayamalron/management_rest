@@ -25,3 +25,9 @@ export function formatILS(amount: string | null | undefined): string {
   const decimals = /^0*$/.test(frac) ? "" : `.${frac.padEnd(2, "0").slice(0, 2)}`;
   return `₪${grouped}${decimals}`;
 }
+
+/** YYYY-MM-DD of an instant in Israel, optionally some days earlier. */
+export function israelDay(value: Date | string = new Date(), daysAgo = 0): string {
+  const [d, m, y] = formatDate(value).split("/").map(Number) as [number, number, number];
+  return new Date(Date.UTC(y, m - 1, d - daysAgo)).toISOString().slice(0, 10);
+}
