@@ -1,3 +1,5 @@
+import { he } from "../i18n/he";
+
 /** Thin fetch wrapper: same-origin cookies + double-submit CSRF header. */
 
 const CSRF_COOKIE = "csrf_token";
@@ -35,4 +37,11 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const body = res.headers.get("content-type")?.includes("json") ? await res.json() : null;
   if (!res.ok) throw new ApiError(res.status, body?.detail ?? body);
   return body as T;
+}
+
+/** Hebrew text for a failed request. */
+export function errorText(e: unknown): string {
+  if (!(e instanceof ApiError)) return he.errors.generic!;
+  if (typeof e.detail === "string" && he.errors[e.detail]) return he.errors[e.detail]!;
+  return e.status === 422 ? he.errors.invalid! : he.errors.generic!;
 }

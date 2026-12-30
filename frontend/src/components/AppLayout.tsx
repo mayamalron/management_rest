@@ -2,7 +2,17 @@ import type { ComponentType, SVGProps } from "react";
 import { NavLink, Outlet } from "react-router";
 import { useLogout, useMe } from "../api/hooks";
 import { he } from "../i18n/he";
-import { ChartIcon, GlassIcon, InvoiceIcon, LogoutIcon, MenuIcon, TagIcon } from "./icons";
+import {
+  ChartIcon,
+  GlassIcon,
+  InvoiceIcon,
+  LogoutIcon,
+  MenuIcon,
+  MoreIcon,
+  SoldOutIcon,
+  TagIcon,
+  TruckIcon,
+} from "./icons";
 
 interface NavItem {
   to: string;
@@ -10,13 +20,19 @@ interface NavItem {
   icon: ComponentType<SVGProps<SVGSVGElement>>;
 }
 
-export const NAV_ITEMS: NavItem[] = [
+const MAIN_ITEMS: NavItem[] = [
   { to: "/wines", label: he.nav.wines, icon: GlassIcon },
+  { to: "/sold-out", label: he.nav.soldOut, icon: SoldOutIcon },
   { to: "/menu", label: he.nav.menu, icon: MenuIcon },
   { to: "/invoices", label: he.nav.invoices, icon: InvoiceIcon },
+];
+/** On a phone these sit under the "more" tab. */
+const MORE_ITEMS: NavItem[] = [
+  { to: "/suppliers", label: he.nav.suppliers, icon: TruckIcon },
   { to: "/sales", label: he.nav.sales, icon: ChartIcon },
   { to: "/pricing", label: he.nav.pricing, icon: TagIcon },
 ];
+const PHONE_TABS: NavItem[] = [...MAIN_ITEMS, { to: "/more", label: he.nav.more, icon: MoreIcon }];
 
 /**
  * Responsive shell. Desktop: side navigation on the start (right) side.
@@ -34,7 +50,7 @@ export function AppLayout() {
           {me && <div className="mt-1 text-sm text-stone-500">{me.restaurant.name}</div>}
         </div>
         <nav aria-label={he.appName} className="flex flex-1 flex-col gap-1 px-3">
-          {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+          {[...MAIN_ITEMS, ...MORE_ITEMS].map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
@@ -94,7 +110,7 @@ export function AppLayout() {
         aria-label={he.appName}
         className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-stone-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
       >
-        {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+        {PHONE_TABS.map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
@@ -109,6 +125,25 @@ export function AppLayout() {
           </NavLink>
         ))}
       </nav>
+    </div>
+  );
+}
+
+/** Phone "more" tab: links to the sections that don't fit in the bottom bar. */
+export function MorePage() {
+  return (
+    <div className="mx-auto max-w-4xl">
+      <h1 className="mb-4 text-2xl font-bold text-wine-900">{he.nav.more}</h1>
+      <ul className="divide-y divide-stone-200 rounded-xl border border-stone-200 bg-white">
+        {MORE_ITEMS.map(({ to, label, icon: Icon }) => (
+          <li key={to}>
+            <NavLink to={to} className="flex items-center gap-3 px-4 py-4 text-stone-800">
+              <Icon className="size-5 text-wine-700" />
+              {label}
+            </NavLink>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

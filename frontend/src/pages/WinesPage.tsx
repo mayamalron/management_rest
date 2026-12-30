@@ -1,28 +1,20 @@
 import { useMemo, useState } from "react";
-import { useWines } from "../api/hooks";
+import { Link } from "react-router";
+import { useCanEdit, useWines } from "../api/hooks";
 import { COLOR_ORDER, type Wine } from "../api/types";
+import { WineName } from "../components/WineName";
 import { he } from "../i18n/he";
 import { formatILS } from "../lib/format";
+import { matchesWine } from "../lib/wines";
 
-function matches(w: Wine, q: string): boolean {
-  if (!q) return true;
-  const hay = [w.producer, w.name, w.region, w.country, w.grapes, w.vintage?.toString()]
-    .filter(Boolean)
-    .join(" ")
-    .toLowerCase();
-  return q
-    .toLowerCase()
-    .split(/\s+/)
-    .every((t) => hay.includes(t));
-}
-
-/** Phase 1: read-only list of the restaurant's wines, grouped by color. CRUD comes in phase 2. */
+/** The restaurant's wines grouped by color. Editors open a wine by tapping it. */
 export function WinesPage() {
   const { data, isPending, isError, refetch } = useWines();
   const [query, setQuery] = useState("");
+  const canEdit = useCanEdit();
 
   const groups = useMemo(() => {
-    const filtered = (data ?? []).filter((w) => matches(w, query.trim()));
+    const filtered = (data ?? []).filter((w) => matchesWine(w, query));
     return COLOR_ORDER.map((color) => ({
       color,
       wines: filtered.filter((w) => w.color === color),
@@ -33,9 +25,19 @@ export function WinesPage() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <div className="mb-4 flex items-baseline justify-between gap-4">
-        <h1 className="text-2xl font-bold text-wine-900">{he.wines.title}</h1>
-        {data && <span className="text-sm text-stone-500">{he.wines.count(total)}</span>}
+      <div className="mb-4 flex items-center justify-between gap-4">
+        <div className="flex items-baseline gap-3">
+          <h1 className="text-2xl font-bold text-wine-900">{he.wines.title}</h1>
+          {data && <span className="text-sm text-stone-500">{he.wines.count(total)}</span>}
+        </div>
+        {canEdit && (
+          <Link
+            to="/wines/new"
+            className="rounded-lg bg-wine-800 px-4 py-2.5 text-sm font-medium text-white hover:bg-wine-700"
+          >
+            {he.wines.add}
+          </Link>
+        )}
       </div>
 
       <input
@@ -68,7 +70,7 @@ export function WinesPage() {
             </h2>
             <ul className="divide-y divide-stone-200">
               {g.wines.map((w) => (
-                <WineRow key={w.id} wine={w} />
+                <WineRow key={w.id} wine={w} canEdit={canEdit} />
               ))}
             </ul>
           </section>
@@ -78,17 +80,15 @@ export function WinesPage() {
   );
 }
 
-function WineRow({ wine: w }: { wine: Wine }) {
-  const listing = w.listings.find((l) => l.is_active);
+function WineRow({ wine: w, canEdit }: { wine: Wine; canEdit: boolean }) {
+  const listing = w.listing?.is_active ? w.listing : null;
   const soldOut = listing?.sold_out ?? false;
-  return (
-    <li className={`flex items-start justify-between gap-4 py-3 ${soldOut ? "opacity-55" : ""}`}>
+  const layout = `flex items-start justify-between gap-4 py-3 ${soldOut ? "opacity-55" : ""}`;
+  const content = (
+    <>
       <div className="min-w-0">
-        {/* Isolate each name (Hebrew or Latin) so mixed directions and punctuation stay put.
-            No dir="auto" here: it ignores <bdi> text and would lay Hebrew rows out left-to-right. */}
         <div className="font-medium">
-          <bdi>{w.producer}</bdi> · <bdi>{w.name}</bdi>{" "}
-          {w.vintage && <span className="num text-stone-500">{w.vintage}</span>}
+          <WineName wine={w} />
         </div>
         <div className="text-sm text-stone-500">
           {[w.region, w.country].filter(Boolean).map((part, i) => (
@@ -125,9 +125,20 @@ function WineRow({ wine: w }: { wine: Wine }) {
             )}
           </>
         ) : (
-          <span className="text-stone-400">{he.wines.notOnMenu}</span>
+          <span className="text-stone-500">{he.wines.notOnMenu}</span>
         )}
       </div>
+    </>
+  );
+  return (
+    <li>
+      {canEdit ? (
+        <Link to={`/wines/${w.id}`} className={`${layout} -mx-2 rounded-lg px-2 hover:bg-stone-100`}>
+          {content}
+        </Link>
+      ) : (
+        <div className={layout}>{content}</div>
+      )}
     </li>
   );
 }
