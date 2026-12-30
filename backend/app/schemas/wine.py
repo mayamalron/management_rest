@@ -17,6 +17,10 @@ class ListingIn(BaseModel):
     is_active: bool = True
 
 
+class OnMenuIn(BaseModel):
+    on_menu: bool
+
+
 class ListingOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

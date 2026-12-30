@@ -10,7 +10,7 @@ from app.api.deps import current_user, menu_editor
 from app.core.db import get_db
 from app.core.timeutil import utcnow
 from app.models import MenuListing, MenuPriceHistory, User, Wine
-from app.schemas.wine import PriceHistoryOut, WineIn, WineOut
+from app.schemas.wine import ListingIn, OnMenuIn, PriceHistoryOut, WineIn, WineOut
 from app.services.menu import save_listing
 from app.services.wines import same_wine_exists
 
@@ -79,6 +79,44 @@ def update_wine(
     if body.listing:
         save_listing(db, wine, body.listing, user.id)
     db.commit()
+    return wine
+
+
+def _get_current(db: Session, wine_id: uuid.UUID) -> Wine:
+    wine = _get(db, wine_id)
+    if wine.archived_at is not None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="wine_not_found")
+    return wine
+
+
+@router.put("/{wine_id}/listing", response_model=WineOut)
+def set_listing(
+    wine_id: uuid.UUID,
+    body: ListingIn,
+    db: Session = Depends(get_db),
+    user: User = Depends(menu_editor),
+) -> Wine:
+    """Section and prices, without touching the wine's own details."""
+    wine = _get_current(db, wine_id)
+    save_listing(db, wine, body, user.id)
+    db.commit()
+    return wine
+
+
+@router.put("/{wine_id}/on-menu", response_model=WineOut)
+def set_on_menu(
+    wine_id: uuid.UUID,
+    body: OnMenuIn,
+    db: Session = Depends(get_db),
+    _user: User = Depends(menu_editor),
+) -> Wine:
+    """Take the wine off the menu, or put it back in its old place at its old price."""
+    wine = _get_current(db, wine_id)
+    if wine.listing is not None:
+        wine.listing.is_active = body.on_menu
+        db.commit()
+    elif body.on_menu:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail="price_missing")
     return wine
 
 
