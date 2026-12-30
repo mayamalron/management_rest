@@ -12,7 +12,7 @@ See [SPEC.md](SPEC.md) for the full product & technical spec.
 | 2 | Wines, suppliers, menu listings CRUD; sold-out flow | ✅ Done |
 | 3 | Menu PDF: booklet template, preview, ordering, history | ✅ Done |
 | 4 | Invoice upload → AI extraction → review → confirm | ✅ Done (in review) |
-| 5 | Sales & stock dashboard | Not started |
+| 5 | Sales & stock: manual entry, POS import, stock count, dashboard | ✅ Done (in review) |
 | 6 | Pricing assistant | Not started |
 
 ## Stack
@@ -43,6 +43,7 @@ docker compose exec api python -m app.seed   # restaurant, owner user, 114 wines
 - **אזלו:** one tap marks a wine sold out, with undo. "סימון מרובה" records several at once, dated yesterday or today.
 - **תפריט:** preview the printed menu, produce the PDF, and open earlier ones. "הגדרות הדפסה" sets the cover title and the page format; "שינוי סדר" sets the order of sections, countries and wines. Sold-out wines are left out.
 - **חשבוניות:** upload a PDF or photo of a supplier invoice. The AI reads it, and you check the result next to the original: fields worth checking are marked, and each line is an existing wine, a new wine, or left out. Nothing changes in stock or costs until you confirm. After that the app offers to put new wines on the menu at a suggested price, and to bring back wines that were sold out. Owners and sommeliers only.
+- **מכירות ומלאי:** best sellers, slow movers, stock, estimated days left and stock value at cost, for the last 7, 30 or 90 days. "הזנת מכירות" enters sales by hand; "ייבוא מהקופה" imports a CSV from any POS: choose which column is which and match its items with wines, and both are remembered for the next file. "ספירת מלאי" sets the stock to what you counted. Recorded sales can be deleted. Owners and sommeliers only.
 - **ספקים:** supplier contact details. On a phone it is under "עוד".
 
 ### Reading invoices with AI
@@ -86,6 +87,10 @@ A test (`test_models_match_migrations`) fails if a model changes without a migra
 - **Invoices.** `uploaded → extracted → reviewed → confirmed`, or `failed` (can be read again or filled in by hand). The original file and the AI's raw output are kept. Confirming is one transaction: it creates the supplier and new wines and adds `wine_costs` and `received` movements. A confirmed invoice can't be changed, and the same number from the same supplier can't be received twice.
 - **AI.** Behind the `InvoiceAI` interface (`app/ai/client.py`). It only copies what is printed; all arithmetic (VAT, totals, suggested prices) is in `app/services/invoice_math.py`. Costs are stored per bottle before VAT. A general discount on an invoice is flagged but not spread over the wines.
 - **Matching lines to wines** (`app/services/wine_matching.py`): first what a person confirmed for the same text from that supplier, then similar text, then the AI.
+- **Stock rules** (`app/services/stock.py`). A wine's stock is unknown until its first delivery or count. A sale takes bottles out only if it happened after them, so importing old sales doesn't spoil a count. A count is an `adjustment` that brings the ledger to the counted number. Deleting sales adds opposite movements, except where a later count already settled the stock.
+- **Glasses** count as 1/5 of a 750 ml bottle (`GLASSES_PER_BOTTLE`), and in proportion for other sizes.
+- **Sales import** (`app/services/sales_file.py`) finds the table under any title lines, and reads UTF-8, UTF-16 and Hebrew Windows files with commas, semicolons or tabs. Dates are day first. Sales without a time count as 22:00. The browser sends the file with each step; nothing is stored until the last one, and the same file can't be imported twice.
+- **Days of stock** = stock / average daily sales in the period, counting only days since the first recorded sale.
 - **Page formats.** A5 booklet pages in fold order (default, like the restaurant's own file), the same booklet as A4 landscape spreads, plain A4, or a custom size. Booklets have a multiple of 4 pages; text shrinks by up to 10% only if that saves pages.
 - **Files** are kept behind `app/core/storage.py` (a Docker volume for now), so they can move to S3. Every PDF stays in the history (`generated_menus`).
 - **Time.** Timestamps are stored as UTC `timestamptz`; shown as DD/MM/YYYY in Asia/Jerusalem.
@@ -97,7 +102,7 @@ A test (`test_models_match_migrations`) fails if a model changes without a migra
 backend/
   app/
     ai/         # AI client behind an interface, prompts, output schemas
-    api/        # routers: auth, users, wines, suppliers, listings (sold-out), menu, invoices
+    api/        # routers: auth, users, wines, suppliers, listings (sold-out), menu, invoices, sales, stock
     core/       # settings, db + tenant scoping, security, time helpers
     models/     # SQLAlchemy models (all SPEC §4 tables)
     pdf/        # HTML to PDF with headless Chromium
@@ -105,7 +110,7 @@ backend/
     seed/       # `python -m app.seed` + menu.json (the restaurant's wine menu)
   alembic/      # migrations
   tests/
-  fixtures/     # made-up sample invoices
+  fixtures/     # made-up sample invoices and POS export
 frontend/
   src/          # api/, components/, pages/, i18n/, lib/
 menu_templates/

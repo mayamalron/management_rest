@@ -31,3 +31,8 @@ export function israelDay(value: Date | string = new Date(), daysAgo = 0): strin
   const [d, m, y] = formatDate(value).split("/").map(Number) as [number, number, number];
   return new Date(Date.UTC(y, m - 1, d - daysAgo)).toISOString().slice(0, 10);
 }
+
+/** "5.000" -> "5", "4.500" -> "4.5" */
+export function formatQuantity(quantity: string): string {
+  return quantity.includes(".") ? quantity.replace(/\.?0+$/, "") : quantity;
+}

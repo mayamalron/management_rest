@@ -226,3 +226,102 @@ export interface InvoiceInput
   > {
   lines: InvoiceLineInput[];
 }
+
+export type ServingUnit = "bottle" | "glass";
+
+export interface SalesInput {
+  /** YYYY-MM-DD */
+  sold_on: string;
+  /** unit_price null = the menu price */
+  lines: { wine_id: string; unit: ServingUnit; quantity: number; unit_price: string | null }[];
+}
+
+export interface WineFigures {
+  wine_id: string;
+  name: string;
+  bottles: string;
+  glasses: string;
+  revenue: string;
+  last_sold_on: string | null;
+  slow: boolean;
+  /** null = never counted or received */
+  stock: string | null;
+  counted_on: string | null;
+  days_left: number | null;
+  unit_cost: string | null;
+  stock_value: string | null;
+}
+
+export interface Dashboard {
+  days: number;
+  /** Set when sales were first recorded after the period began. */
+  data_from: string | null;
+  revenue: string;
+  bottles: string;
+  glasses: string;
+  stock_bottles: string;
+  stock_value: string;
+  without_cost: number;
+  uncounted: number;
+  wines: WineFigures[];
+}
+
+export interface SaleBatch {
+  id: string;
+  source: "manual" | "pos_import";
+  recorded_at: string;
+  created_by: string | null;
+  filename: string | null;
+  first_day: string;
+  last_day: string;
+  bottles: string;
+  glasses: string;
+  total: string;
+}
+
+export type SalesColumn = "item" | "quantity" | "date" | "unit_price" | "total";
+/** Column index in the file, or null. */
+export type ColumnMapping = Record<SalesColumn, number | null>;
+
+export interface FileColumns {
+  header: string[];
+  sample: string[][];
+  row_count: number;
+  mapping: ColumnMapping;
+  remembered: boolean;
+}
+
+export interface ImportItem {
+  key: string;
+  name: string;
+  quantity: string;
+  total: string | null;
+  wine_id: string | null;
+  unit: ServingUnit;
+  remembered: boolean;
+  sure: boolean;
+}
+
+export interface ImportCheck {
+  items: ImportItem[];
+  row_count: number;
+  problems: { line: number; code: string }[];
+  problem_count: number;
+  first_day: string | null;
+  last_day: string | null;
+  already_imported: number;
+}
+
+export interface ImportOptions {
+  mapping: ColumnMapping;
+  sold_on: string | null;
+  choices?: Pick<ImportItem, "key" | "wine_id" | "unit">[];
+}
+
+export interface StockMovement {
+  id: string;
+  movement_type: "received" | "sold" | "adjustment" | "breakage";
+  quantity_delta: string;
+  moved_at: string;
+  reference: string | null;
+}
