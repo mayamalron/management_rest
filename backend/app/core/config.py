@@ -1,3 +1,4 @@
+from decimal import Decimal
 from functools import lru_cache
 
 from pydantic import Field
@@ -24,7 +25,11 @@ class Settings(BaseSettings):
     menu_templates_dir: str = "/menu_templates"
 
     anthropic_api_key: str | None = None
-    anthropic_model: str | None = None
+    anthropic_model: str = "claude-opus-5-5"
+
+    default_vat_percent: Decimal = Decimal(18)  # when an invoice doesn't print the rate
+    # Suggested menu price = cost before VAT x this, until enough wines have a cost and a price.
+    default_markup: Decimal = Decimal(3)
 
     @property
     def cors_origin_list(self) -> list[str]:

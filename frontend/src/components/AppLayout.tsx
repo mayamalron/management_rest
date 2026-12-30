@@ -1,6 +1,6 @@
 import type { ComponentType, SVGProps } from "react";
 import { NavLink, Outlet } from "react-router";
-import { useLogout, useMe } from "../api/hooks";
+import { useCanEdit, useLogout, useMe } from "../api/hooks";
 import { he } from "../i18n/he";
 import {
   ChartIcon,
@@ -18,13 +18,15 @@ interface NavItem {
   to: string;
   label: string;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
+  /** Not for staff. */
+  editorsOnly?: boolean;
 }
 
 const MAIN_ITEMS: NavItem[] = [
   { to: "/wines", label: he.nav.wines, icon: GlassIcon },
   { to: "/sold-out", label: he.nav.soldOut, icon: SoldOutIcon },
   { to: "/menu", label: he.nav.menu, icon: MenuIcon },
-  { to: "/invoices", label: he.nav.invoices, icon: InvoiceIcon },
+  { to: "/invoices", label: he.nav.invoices, icon: InvoiceIcon, editorsOnly: true },
 ];
 /** On a phone these sit under the "more" tab. */
 const MORE_ITEMS: NavItem[] = [
@@ -41,6 +43,8 @@ const PHONE_TABS: NavItem[] = [...MAIN_ITEMS, { to: "/more", label: he.nav.more,
 export function AppLayout() {
   const { data: me } = useMe();
   const logout = useLogout();
+  const canEdit = useCanEdit();
+  const allowed = (item: NavItem) => canEdit || !item.editorsOnly;
 
   return (
     <div className="min-h-dvh md:flex">
@@ -50,7 +54,7 @@ export function AppLayout() {
           {me && <div className="mt-1 text-sm text-stone-500">{me.restaurant.name}</div>}
         </div>
         <nav aria-label={he.appName} className="flex flex-1 flex-col gap-1 px-3">
-          {[...MAIN_ITEMS, ...MORE_ITEMS].map(({ to, label, icon: Icon }) => (
+          {[...MAIN_ITEMS, ...MORE_ITEMS].filter(allowed).map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
@@ -108,9 +112,9 @@ export function AppLayout() {
       {/* Phone bottom tabs */}
       <nav
         aria-label={he.appName}
-        className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-stone-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-10 grid auto-cols-fr grid-flow-col border-t border-stone-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
       >
-        {PHONE_TABS.map(({ to, label, icon: Icon }) => (
+        {PHONE_TABS.filter(allowed).map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}

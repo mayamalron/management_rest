@@ -157,6 +157,9 @@ def test_supplier_in_use_cannot_be_deleted(api, db, tenant):
             restaurant_id=tenant.restaurant.id,
             supplier_id=uuid.UUID(s["id"]),
             original_file_path="x.pdf",
+            media_type="application/pdf",
+            file_hash="x",
+            page_count=1,
         )
     )
     db.commit()

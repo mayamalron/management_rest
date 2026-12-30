@@ -4,10 +4,14 @@ import { he } from "../i18n/he";
 const inputClass =
   "w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-base outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100";
 
+const warnClass = "border-amber-500! bg-amber-50!";
+
 interface FieldProps {
   label: string;
   hint?: string;
   error?: string;
+  /** Marks the field as worth checking. */
+  warn?: string;
 }
 
 /** The error sits outside the label, so it doesn't become part of the field's name. */
@@ -15,6 +19,7 @@ function Field({
   label,
   hint,
   error,
+  warn,
   errorId,
   children,
 }: FieldProps & { errorId?: string; children: ReactNode }) {
@@ -24,6 +29,7 @@ function Field({
         <span className="mb-1 block text-sm font-medium text-stone-700">
           {label}
           {hint && <span className="font-normal text-stone-500"> ({hint})</span>}
+          {warn && <span className="font-normal text-amber-800"> · {warn}</span>}
         </span>
         {children}
       </label>
@@ -39,16 +45,16 @@ function Field({
 type InputProps = FieldProps &
   Omit<InputHTMLAttributes<HTMLInputElement>, "onChange"> & { onChange: (v: string) => void };
 
-export function TextField({ label, hint, error, onChange, className, ...rest }: InputProps) {
+export function TextField({ label, hint, error, warn, onChange, className, ...rest }: InputProps) {
   const errorId = useId();
   return (
-    <Field label={label} hint={hint} error={error} errorId={errorId}>
+    <Field label={label} hint={hint} error={error} warn={warn} errorId={errorId}>
       <input
         {...rest}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
         onChange={(e) => onChange(e.target.value)}
-        className={`${inputClass} ${className ?? ""}`}
+        className={`${inputClass} ${warn ? warnClass : ""} ${className ?? ""}`}
       />
     </Field>
   );
@@ -75,18 +81,19 @@ export function SelectField<T extends string>({
   value,
   options,
   onChange,
-}: {
-  label: string;
+  error,
+  warn,
+}: FieldProps & {
   value: T;
   options: { value: T; label: string }[];
   onChange: (v: T) => void;
 }) {
   return (
-    <Field label={label}>
+    <Field label={label} error={error} warn={warn}>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value as T)}
-        className={inputClass}
+        className={`${inputClass} ${warn ? warnClass : ""}`}
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>

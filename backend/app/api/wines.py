@@ -3,7 +3,7 @@
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session, contains_eager
 
 from app.api.deps import current_user, menu_editor
@@ -12,6 +12,7 @@ from app.core.timeutil import utcnow
 from app.models import MenuListing, MenuPriceHistory, User, Wine
 from app.schemas.wine import PriceHistoryOut, WineIn, WineOut
 from app.services.menu import save_listing
+from app.services.wines import same_wine_exists
 
 router = APIRouter(prefix="/wines", tags=["wines"])
 
@@ -24,16 +25,7 @@ def _get(db: Session, wine_id: uuid.UUID) -> Wine:
 
 
 def _reject_duplicate(db: Session, data: WineIn, wine_id: uuid.UUID | None = None) -> None:
-    stmt = select(Wine.id).where(
-        func.lower(Wine.producer) == data.producer.lower(),
-        func.lower(Wine.name) == data.name.lower(),
-        Wine.vintage.is_not_distinct_from(data.vintage),
-        Wine.bottle_size_ml == data.bottle_size_ml,
-        Wine.archived_at.is_(None),
-    )
-    if wine_id is not None:
-        stmt = stmt.where(Wine.id != wine_id)
-    if db.scalar(stmt.limit(1)) is not None:
+    if same_wine_exists(db, data, wine_id):
         raise HTTPException(status.HTTP_409_CONFLICT, detail="wine_exists")
 
 

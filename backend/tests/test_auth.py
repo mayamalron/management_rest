@@ -58,7 +58,10 @@ def test_tampered_token_rejected(client, make_tenant):
     t = make_tenant("a")
     login(client, t.owner.email)
     token = client.cookies.get(ACCESS_COOKIE)
-    client.cookies.set(ACCESS_COOKIE, token[:-2] + ("AA" if token[-2:] != "AA" else "BB"))
+    # Not the last character: some of its bits are padding, so changing it may change nothing.
+    changed = token[:-10] + ("A" if token[-10] != "A" else "B") + token[-9:]
+    client.cookies.clear()  # or the valid cookie would be sent as well
+    client.cookies.set(ACCESS_COOKIE, changed)
     assert client.get("/api/auth/me").status_code == 401
 
 

@@ -12,6 +12,10 @@ class Storage(Protocol):
         """Raises FileNotFoundError if there is no such file."""
         ...
 
+    def delete(self, key: str) -> None:
+        """Does nothing if there is no such file."""
+        ...
+
 
 class LocalStorage:
     def __init__(self, root: Path) -> None:
@@ -30,6 +34,9 @@ class LocalStorage:
 
     def read(self, key: str) -> bytes:
         return self._path(key).read_bytes()
+
+    def delete(self, key: str) -> None:
+        self._path(key).unlink(missing_ok=True)
 
 
 def get_storage() -> Storage:

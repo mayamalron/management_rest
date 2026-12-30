@@ -2,6 +2,8 @@ import { Navigate, Route, Routes } from "react-router";
 import { AppLayout, MorePage } from "./components/AppLayout";
 import { RequireAuth } from "./components/RequireAuth";
 import { he } from "./i18n/he";
+import { InvoicePage } from "./pages/InvoicePage";
+import { InvoicesPage } from "./pages/InvoicesPage";
 import { LoginPage } from "./pages/LoginPage";
 import { MenuOrderPage } from "./pages/MenuOrderPage";
 import { MenuPage } from "./pages/MenuPage";
@@ -33,7 +35,8 @@ export function App() {
         <Route path="/more" element={<MorePage />} />
         <Route path="/menu" element={<MenuPage />} />
         <Route path="/menu/order" element={<MenuOrderPage />} />
-        <Route path="/invoices" element={<PlaceholderPage title={he.nav.invoices} phase={4} />} />
+        <Route path="/invoices" element={<InvoicesPage />} />
+        <Route path="/invoices/:id" element={<InvoicePage />} />
         <Route path="/sales" element={<PlaceholderPage title={he.nav.sales} phase={5} />} />
         <Route path="/pricing" element={<PlaceholderPage title={he.nav.pricing} phase={6} />} />
         <Route path="*" element={<NotFoundPage />} />
