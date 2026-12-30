@@ -12,7 +12,7 @@ from app.models.enums import (
     ServingUnit,
     WineColor,
 )
-from app.models.inventory import CompetitorPrice, Sale, StockMovement
+from app.models.inventory import CompetitorPrice, PosItem, Sale, SaleBatch, StockMovement
 from app.models.invoice import Invoice, InvoiceLine
 from app.models.menu import GeneratedMenu, MenuSettings
 from app.models.restaurant import Restaurant, User
@@ -32,9 +32,11 @@ __all__ = [
     "MenuSettings",
     "MovementType",
     "PageFormat",
+    "PosItem",
     "Restaurant",
     "Role",
     "Sale",
+    "SaleBatch",
     "SaleSource",
     "ServingUnit",
     "StockMovement",
