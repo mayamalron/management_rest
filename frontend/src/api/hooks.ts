@@ -1,7 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, api } from "./client";
 import type {
   GeneratedMenu,
+  Invoice,
+  InvoiceInput,
+  InvoiceListItem,
   Me,
   Menu,
   MenuSection,
@@ -20,6 +23,8 @@ export const queryKeys = {
   suppliers: ["suppliers"] as const,
   menu: ["menu"] as const,
   menuPreview: ["menu", "preview"] as const,
+  invoices: ["invoices"] as const,
+  invoice: (id: string) => ["invoices", id] as const,
 };
 
 /** Current user, or null when not logged in. */
@@ -214,3 +219,88 @@ export function useGenerateMenu() {
 }
 
 export const menuFileUrl = (id: string) => `/api/menu/pdfs/${id}/file`;
+
+export function useInvoices() {
+  return useQuery({
+    queryKey: queryKeys.invoices,
+    queryFn: () => api<InvoiceListItem[]>("/invoices"),
+    staleTime: 0,
+    refetchInterval: (q) => (q.state.data?.some((i) => i.reading) ? 4000 : false),
+  });
+}
+
+export function useInvoice(id: string) {
+  return useQuery({
+    queryKey: queryKeys.invoice(id),
+    queryFn: () => api<Invoice>(`/invoices/${id}`),
+    staleTime: 0,
+    refetchInterval: (q) => (q.state.data?.reading ? 4000 : false),
+  });
+}
+
+export const invoicePageUrl = (id: string, page: number) => `/api/invoices/${id}/pages/${page}`;
+
+function useInvoiceMutation<In>(send: (input: In) => Promise<Invoice>) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: send,
+    onSuccess: (invoice) => {
+      qc.setQueryData(queryKeys.invoice(invoice.id), invoice);
+      void qc.invalidateQueries({ queryKey: queryKeys.invoices, exact: true });
+    },
+  });
+}
+
+export function useUploadInvoice() {
+  return useInvoiceMutation((file: File) => {
+    const body = new FormData();
+    body.append("file", file);
+    return api<Invoice>("/invoices", { method: "POST", body });
+  });
+}
+
+const READ_INVOICE = "read-invoice";
+
+/** Has the AI read the invoice. Takes a while: any screen can follow it with useReadState. */
+export function useReadInvoice() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationKey: [READ_INVOICE],
+    mutationFn: (id: string) => api<Invoice>(`/invoices/${id}/read`, { method: "POST" }),
+    onSuccess: (invoice) => qc.setQueryData(queryKeys.invoice(invoice.id), invoice),
+    onSettled: () => qc.invalidateQueries({ queryKey: queryKeys.invoices }),
+  });
+}
+
+export function useReadState(id: string): { pending: boolean; error: unknown } {
+  const last = useMutationState({
+    filters: { mutationKey: [READ_INVOICE], predicate: (m) => m.state.variables === id },
+    select: (m) => ({ pending: m.state.status === "pending", error: m.state.error as unknown }),
+  }).at(-1);
+  return last ?? { pending: false, error: null };
+}
+
+export function useSaveInvoice(id: string) {
+  return useInvoiceMutation((body: InvoiceInput) =>
+    api<Invoice>(`/invoices/${id}`, { method: "PUT", body: JSON.stringify(body) }),
+  );
+}
+
+export function useConfirmInvoice(id: string) {
+  const qc = useQueryClient();
+  return useInvoiceMutation<void>(async () => {
+    const invoice = await api<Invoice>(`/invoices/${id}/confirm`, { method: "POST" });
+    // It may have created wines and a supplier.
+    void qc.invalidateQueries({ queryKey: queryKeys.suppliers });
+    await qc.invalidateQueries({ queryKey: queryKeys.wines });
+    return invoice;
+  });
+}
+
+export function useDeleteInvoice() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api<void>(`/invoices/${id}`, { method: "DELETE" }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.invoices, exact: true }),
+  });
+}
