@@ -12,8 +12,8 @@ import { NotFoundPage, PlaceholderPage } from "./pages/PlaceholderPage";
 import { SalesEntryPage } from "./pages/SalesEntryPage";
 import { SalesImportPage } from "./pages/SalesImportPage";
 import { SalesPage } from "./pages/SalesPage";
-import { SoldOutPage } from "./pages/SoldOutPage";
 import { StockCountPage } from "./pages/StockCountPage";
+import { StockPage } from "./pages/StockPage";
 import { SupplierFormPage, SuppliersPage } from "./pages/SuppliersPage";
 import { WineFormPage } from "./pages/WineFormPage";
 import { WinesPage } from "./pages/WinesPage";
@@ -33,7 +33,10 @@ export function App() {
         <Route path="/wines" element={<WinesPage />} />
         <Route path="/wines/new" element={<WineFormPage />} />
         <Route path="/wines/:id" element={<WineFormPage />} />
-        <Route path="/sold-out" element={<SoldOutPage />} />
+        <Route path="/stock" element={<StockPage />} />
+        <Route path="/stock/count" element={<StockCountPage />} />
+        {/* The page's old address, for bookmarks. */}
+        <Route path="/sold-out" element={<Navigate to="/stock" replace />} />
         <Route path="/suppliers" element={<SuppliersPage />} />
         <Route path="/suppliers/new" element={<SupplierFormPage />} />
         <Route path="/suppliers/:id" element={<SupplierFormPage />} />
@@ -46,7 +49,6 @@ export function App() {
         <Route path="/sales" element={<SalesPage />} />
         <Route path="/sales/new" element={<SalesEntryPage />} />
         <Route path="/sales/import" element={<SalesImportPage />} />
-        <Route path="/sales/count" element={<StockCountPage />} />
         <Route path="/pricing" element={<PlaceholderPage title={he.nav.pricing} phase={6} />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

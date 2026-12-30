@@ -46,9 +46,18 @@ export interface ColorGroup {
   countries: { country: string | null; wines: Wine[] }[];
 }
 
+/** "שינו, עמק הלואר" is in the Loire: the last part is the wider region. */
+const widerRegion = (w: Wine) => w.region?.split(",").at(-1)?.trim() || null;
+
+/** Wines of one region next to each other; regions in order of appearance, unknown last. */
+function byRegion(wines: Wine[]): Wine[] {
+  const regions = [...new Set(wines.map(widerRegion))].filter((r) => r !== null);
+  return [...regions, null].flatMap((r) => wines.filter((w) => widerRegion(w) === r));
+}
+
 /**
- * By color, then country. Countries keep the order of the list, which is the menu order,
- * so the list reads like the printed menu. Wines without a country come last.
+ * By color, then country, then region. Countries and regions keep the order of the list, which
+ * is the menu order. Wines without a country come last.
  */
 export function colorGroups(wines: Wine[]): ColorGroup[] {
   return COLOR_ORDER.map((color) => {
@@ -58,7 +67,7 @@ export function colorGroups(wines: Wine[]): ColorGroup[] {
       countries: [
         ...groups.filter((g) => g.country !== null),
         ...groups.filter((g) => g.country === null),
-      ],
+      ].map((g) => ({ ...g, wines: byRegion(g.wines) })),
     };
   }).filter((g) => g.countries.length > 0);
 }

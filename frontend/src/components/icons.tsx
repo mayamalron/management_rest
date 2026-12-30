@@ -48,10 +48,9 @@ export const LogoutIcon = (p: P) => (
     <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10" />
   </svg>
 );
-export const SoldOutIcon = (p: P) => (
+export const StockIcon = (p: P) => (
   <svg {...base} {...p}>
-    <circle cx="12" cy="12" r="9" />
-    <path d="M5.7 5.7l12.6 12.6" />
+    <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9" />
   </svg>
 );
 export const TruckIcon = (p: P) => (

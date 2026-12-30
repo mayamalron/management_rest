@@ -72,6 +72,14 @@ it("groups by color, then country, with unknown countries last", () => {
   ]);
 });
 
+it("keeps wines of a region together, counting a sub-region with the wider one", () => {
+  const from = (id: string, region: string | null) => ({ ...wine(id, "white", "צרפת", true), region });
+  const [white] = colorGroups([
+    from("a", null), from("b", "סבואה"), from("c", "עמק הלואר"), from("d", "סבואה"), from("e", "שינו, עמק הלואר"),
+  ]);
+  expect(white!.countries[0]!.wines.map((w) => w.id).join("")).toBe("bdcea");
+});
+
 it("shows countries under the colors in the wine list", async () => {
   open("/wines");
   const white = within(await screen.findByRole("region", { name: "לבנים" }));

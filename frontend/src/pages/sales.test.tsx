@@ -92,6 +92,14 @@ beforeEach(() => {
     if (url === "/api/wines")
       return { status: 200, body: [wine("w1", "קולאן"), wine("w2", "בלאן"), wine("w3", "רוז", "red")] };
     if (url.startsWith("/api/sales/dashboard")) return { status: 200, body: dashboard };
+    if (url === "/api/stock")
+      return {
+        status: 200,
+        body: [
+          { wine_id: "w1", bottles: "10.000", counted_on: "2026-12-20" },
+          { wine_id: "w2", bottles: "0.000", counted_on: null },
+        ],
+      };
     if (url === "/api/sales/batches") return { status: 200, body: [batch] };
     if (url === "/api/sales/import/columns")
       return {
@@ -131,35 +139,12 @@ describe("dashboard", () => {
     expect(rows[0]).toHaveTextContent("יין בארכיון");
     expect(rows[1]).toHaveTextContent(/קולאן ?9 בקבוקים · 5 כוסות₪1,890/);
     expect(screen.getByText(/רק מ-10\/12\/2026/)).toBeInTheDocument();
-    expect(screen.getByText(/ליין אחד בתפריט אין מלאי ידוע/)).toBeInTheDocument();
   });
 
-  it("offers to mark wines whose stock ran out", async () => {
-    const user = open("/sales");
-    await user.click(await screen.findByRole("button", { name: "אזל" }));
-    await waitFor(() =>
-      expect(sent[0]).toMatchObject({ url: "/api/listings/sold-out", body: { listing_ids: ["m-w2"] } }),
-    );
-  });
-
-  it("lists slow movers, and stock with movements and breakage", async () => {
+  it("lists slow movers", async () => {
     const user = open("/sales");
     await user.click(await screen.findByRole("radio", { name: "לא זזים" }));
     expect(screen.getAllByText("אין מכירה רשומה")).toHaveLength(2);
-    await user.click(screen.getByRole("radio", { name: "מלאי" }));
-    expect(screen.getByRole("button", { name: /רוז/ })).toHaveTextContent("לא נספר");
-    const row = screen.getByRole("button", { name: /קולאן/ });
-    expect(row).toHaveTextContent("נשאר ל-5 ימים");
-    await user.click(row);
-    expect(await screen.findByText("חשבונית 7")).toBeInTheDocument();
-    await user.type(screen.getByLabelText(/סיבה/), "פקק");
-    await user.click(screen.getByRole("button", { name: "רישום" }));
-    await waitFor(() =>
-      expect(sent[0]).toMatchObject({
-        url: "/api/stock/breakage",
-        body: { wine_id: "w1", bottles: "1", note: "פקק" },
-      }),
-    );
   });
 
   it("deletes recorded sales only after a second press", async () => {
@@ -204,10 +189,55 @@ describe("sales entry", () => {
   });
 });
 
+describe("stock", () => {
+  it("shows how many bottles there are, and updates one wine", async () => {
+    const user = open("/stock");
+    expect(await screen.findByText(/ליין אחד בתפריט עוד לא נרשמה כמות/)).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "עדכון כמות: יקב רוז (לא נספר)" })).toBeInTheDocument();
+    expect(await screen.findByText("נשאר ל-5 ימים")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "עדכון כמות: יקב קולאן (10)" }));
+    expect(await screen.findByText("חשבונית 7")).toBeInTheDocument();
+    await user.type(screen.getByLabelText(/סיבה/), "פקק");
+    await user.click(screen.getByRole("button", { name: "רישום" }));
+    await waitFor(() =>
+      expect(sent[0]).toMatchObject({
+        url: "/api/stock/breakage",
+        body: { wine_id: "w1", bottles: "1", note: "פקק" },
+      }),
+    );
+    await user.type(screen.getByLabelText("כמה בקבוקים יש עכשיו"), "7");
+    await user.click(screen.getByRole("button", { name: "שמירה" }));
+    await waitFor(() =>
+      expect(sent[1]).toMatchObject({
+        url: "/api/stock/count",
+        body: { lines: [{ wine_id: "w1", bottles: "7" }] },
+      }),
+    );
+  });
+
+  it("offers to mark wines whose stock ran out", async () => {
+    const user = open("/stock");
+    const box = (await screen.findByText("לפי המלאי נגמרו, אבל עדיין בתפריט")).closest("section")!;
+    await user.click(within(box).getByRole("button", { name: "אזל" }));
+    await waitFor(() =>
+      expect(sent[0]).toMatchObject({ url: "/api/listings/sold-out", body: { listing_ids: ["m-w2"] } }),
+    );
+  });
+
+  it("lets staff see the amounts but not change them", async () => {
+    role = "staff";
+    open("/stock");
+    expect(await screen.findByText("10")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /עדכון כמות/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "ספירת מלאי" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "סימון כאזל: יקב קולאן" })).toBeInTheDocument();
+  });
+});
+
 describe("stock count", () => {
   it("sends only what was counted and keeps an unfinished count", async () => {
     localStorage.setItem("stock-count-r", JSON.stringify({ w3: "4" }));
-    const user = open("/sales/count");
+    const user = open("/stock/count");
     expect(await screen.findByLabelText("נספרו: יקב רוז")).toHaveValue("4");
     const input = screen.getByLabelText("נספרו: יקב קולאן");
     await user.type(input, "x");

@@ -140,6 +140,21 @@ def send(client, call):
     return go
 
 
+def test_everyone_sees_how_many_bottles_there_are(call, client, tenant, move, make_tenant):
+    move(tenant.colin, 12, days_ago=3)
+    call("POST", "/stock/count", {"lines": [{"wine_id": str(tenant.branco.id), "bottles": "2"}]})
+    login(client, tenant.staff.email)
+    levels = {x["wine_id"]: x for x in call("GET", "/stock").json()}
+    assert set(levels) == {str(tenant.colin.id), str(tenant.branco.id)}
+    assert D(levels[str(tenant.colin.id)]["bottles"]) == 12
+    assert levels[str(tenant.colin.id)]["counted_on"] is None
+    assert levels[str(tenant.branco.id)]["counted_on"] is not None
+    count = {"lines": [{"wine_id": str(tenant.colin.id), "bottles": "1"}]}
+    assert call("POST", "/stock/count", count).status_code == 403
+    login(client, make_tenant("b").owner.email)
+    assert call("GET", "/stock").json() == []
+
+
 @pytest.fixture
 def figures(call):
     def get(wine, days=30):

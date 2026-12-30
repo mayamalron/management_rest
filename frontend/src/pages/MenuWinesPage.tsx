@@ -183,7 +183,6 @@ function PriceForm({ wine, wines, onClose }: { wine: Wine; wines: Wine[]; onClos
         />
         <TextField
           label={he.wines.glassPrice}
-          hint={he.wines.optional}
           value={glass}
           onChange={setGlass}
           inputMode="decimal"

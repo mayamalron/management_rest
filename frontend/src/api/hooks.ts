@@ -16,6 +16,7 @@ import type {
   PricePoint,
   SaleBatch,
   SalesInput,
+  StockLevel,
   StockMovement,
   Supplier,
   SupplierInput,
@@ -336,8 +337,9 @@ export function useDeleteInvoice() {
   });
 }
 
-export function useDashboard(days: number) {
+export function useDashboard(days: number, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: [...queryKeys.sales, "dashboard", days],
     queryFn: () => api<Dashboard>(`/sales/dashboard?days=${days}`),
     placeholderData: (previous) => previous,
@@ -349,6 +351,16 @@ export function useSaleBatches() {
   return useQuery({
     queryKey: [...queryKeys.sales, "batches"],
     queryFn: () => api<SaleBatch[]>("/sales/batches"),
+    staleTime: 0,
+  });
+}
+
+/** Bottles per wine id. A wine that is missing was never counted or received. */
+export function useStock() {
+  return useQuery({
+    queryKey: [...queryKeys.stock, "levels"],
+    queryFn: () => api<StockLevel[]>("/stock"),
+    select: (levels) => new Map(levels.map((l) => [l.wine_id, l])),
     staleTime: 0,
   });
 }

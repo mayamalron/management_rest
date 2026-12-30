@@ -171,7 +171,7 @@ function WineForm({ wine, wines }: { wine?: Wine; wines: Wine[] }) {
             <div className="mt-4 grid gap-4 sm:grid-cols-3">
               <TextField label={he.wines.section} value={section} onChange={set("section")} error={shown.section} list="menu-sections" maxLength={100} />
               <TextField label={he.wines.bottlePrice} value={form.bottle} onChange={set("bottle")} error={shown.bottle} inputMode="decimal" />
-              <TextField label={he.wines.glassPrice} hint={he.wines.optional} value={form.glass} onChange={set("glass")} error={shown.glass} inputMode="decimal" />
+              <TextField label={he.wines.glassPrice} value={form.glass} onChange={set("glass")} error={shown.glass} inputMode="decimal" />
               <datalist id="menu-sections">
                 {menuSections(wines).map((s) => (
                   <option key={s} value={s} />

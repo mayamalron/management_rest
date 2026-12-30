@@ -9,7 +9,7 @@ import {
   LogoutIcon,
   MenuIcon,
   MoreIcon,
-  SoldOutIcon,
+  StockIcon,
   TagIcon,
   TruckIcon,
 } from "./icons";
@@ -24,7 +24,7 @@ interface NavItem {
 
 const MAIN_ITEMS: NavItem[] = [
   { to: "/wines", label: he.nav.wines, icon: GlassIcon },
-  { to: "/sold-out", label: he.nav.soldOut, icon: SoldOutIcon },
+  { to: "/stock", label: he.nav.stock, icon: StockIcon },
   { to: "/menu", label: he.nav.menu, icon: MenuIcon },
   { to: "/invoices", label: he.nav.invoices, icon: InvoiceIcon, editorsOnly: true },
 ];

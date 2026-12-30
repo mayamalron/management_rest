@@ -318,6 +318,12 @@ export interface ImportOptions {
   choices?: Pick<ImportItem, "key" | "wine_id" | "unit">[];
 }
 
+export interface StockLevel {
+  wine_id: string;
+  bottles: string;
+  counted_on: string | null;
+}
+
 export interface StockMovement {
   id: string;
   movement_type: "received" | "sold" | "adjustment" | "breakage";

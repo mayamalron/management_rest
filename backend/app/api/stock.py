@@ -6,14 +6,30 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.deps import menu_editor
+from app.api.deps import current_user, menu_editor
 from app.core.db import get_db
-from app.core.timeutil import utcnow
+from app.core.timeutil import ISRAEL_TZ, utcnow
 from app.models import MovementType, StockMovement, User
-from app.schemas.sales import BreakageIn, CountIn, MovementOut
+from app.schemas.sales import BreakageIn, CountIn, MovementOut, StockOut
 from app.services import stock
 
 router = APIRouter(prefix="/stock", tags=["stock"])
+
+
+@router.get("", response_model=list[StockOut])
+def list_stock(
+    db: Session = Depends(get_db), _user: User = Depends(current_user)
+) -> list[StockOut]:
+    """Bottles of every wine whose stock is known. Staff may see this, but not costs or sales."""
+    levels = stock.stock_levels(db)
+    return [
+        StockOut(
+            wine_id=wine_id,
+            bottles=levels[wine_id],
+            counted_on=base.last_count and base.last_count.astimezone(ISRAEL_TZ).date(),
+        )
+        for wine_id, base in stock.baselines(db).items()
+    ]
 
 
 @router.post("/count", status_code=status.HTTP_204_NO_CONTENT)
