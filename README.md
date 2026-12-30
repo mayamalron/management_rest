@@ -10,7 +10,7 @@ See [SPEC.md](SPEC.md) for the full product & technical spec.
 |---|---|---|
 | 1 | Foundation: Docker, FastAPI, Postgres, Alembic, auth, RTL app shell, seed | ✅ Done |
 | 2 | Wines, suppliers, menu listings CRUD; sold-out flow | ✅ Done (in review) |
-| 3 | Menu PDF generation | Not started |
+| 3 | Menu PDF: booklet template, preview, ordering, history | ✅ Done (in review) |
 | 4 | Invoice upload → AI extraction → review → confirm | Not started |
 | 5 | Sales & stock dashboard | Not started |
 | 6 | Pricing assistant | Not started |
@@ -29,20 +29,22 @@ Requirements: Docker Desktop.
 ```bash
 cp .env.example .env          # then edit: set passwords and a long random JWT_SECRET
 docker compose up -d --build  # starts db, api (runs migrations on start) and web
-docker compose exec api python -m app.seed   # restaurant, owner user, 64 wines, menu
+docker compose exec api python -m app.seed   # restaurant, owner user, 114 wines, menu
 ```
 
 - App: http://localhost:5173 — log in with `SEED_OWNER_EMAIL` / `SEED_OWNER_PASSWORD` from your `.env`.
 - API docs (Swagger): http://localhost:8000/docs
 - Re-create the demo data: `docker compose exec api python -m app.seed --reset`
+- Add wines that are new in `menu.json` to an existing restaurant, without touching prices or details it already has: `docker compose exec api python -m app.seed --add-missing`
 
 ## Using the app
 
 - **יינות:** search the list, add a wine, or tap one to edit its details, menu section and prices.
 - **אזלו:** one tap marks a wine sold out, with undo. "סימון מרובה" records several at once, dated yesterday or today.
+- **תפריט:** preview the printed menu, produce the PDF, and open earlier ones. "הגדרות הדפסה" sets the cover title and the page format; "שינוי סדר" sets the order of sections, countries and wines. Sold-out wines are left out.
 - **ספקים:** supplier contact details. On a phone it is under "עוד".
 
-After pulling a new version, restart the API to apply new migrations: `docker compose restart api`.
+After pulling a new version, run `docker compose up -d --build`: it installs new dependencies (from phase 3, headless Chromium for the PDF) and applies new migrations.
 
 ## Tests & checks
 
@@ -72,6 +74,9 @@ A test (`test_models_match_migrations`) fails if a model changes without a migra
 - **Menu listings.** A wine has at most one (`wine.listing`); taking it off the menu sets `is_active` to false. Every price change is recorded in `menu_price_history`.
 - **Permissions.** Owners and sommeliers edit wines, prices and suppliers. Staff can view them and mark wines sold out or available.
 - **Cost history** (`wine_costs`) and **stock** (`stock_movements`, stock = sum of deltas) are append-only ledgers.
+- **Menu PDF.** `menu_templates/default` (Jinja2, CSS, a pagination script and assets) becomes one self-contained HTML page, printed to PDF by headless Chromium (Playwright). The in-app preview is the same page in a sandboxed frame. To change the design, edit that folder; it needs no rebuild. See its [DESIGN.md](menu_templates/default/DESIGN.md).
+- **Page formats.** A5 booklet pages in fold order (default, like the restaurant's own file), the same booklet as A4 landscape spreads, plain A4, or a custom size. Booklets have a multiple of 4 pages; text shrinks by up to 10% only if that saves pages.
+- **Files** are kept behind `app/core/storage.py` (a Docker volume for now), so they can move to S3. Every PDF stays in the history (`generated_menus`).
 - **Time.** Timestamps are stored as UTC `timestamptz`; shown as DD/MM/YYYY in Asia/Jerusalem.
 - **UI text** lives in `frontend/src/i18n/he.ts`.
 
@@ -80,9 +85,10 @@ A test (`test_models_match_migrations`) fails if a model changes without a migra
 ```
 backend/
   app/
-    api/        # routers: auth, users, wines, suppliers, listings (sold-out)
+    api/        # routers: auth, users, wines, suppliers, listings (sold-out), menu
     core/       # settings, db + tenant scoping, security, time helpers
     models/     # SQLAlchemy models (all SPEC §4 tables)
+    pdf/        # HTML to PDF with headless Chromium
     schemas/    # Pydantic request/response models
     seed/       # `python -m app.seed` + menu.json (the restaurant's wine menu)
   alembic/      # migrations
@@ -91,11 +97,11 @@ backend/
 frontend/
   src/          # api/, components/, pages/, i18n/, lib/
 menu_templates/
-  default/      # menu PDF template (phase 3)
+  default/      # menu PDF template: HTML, CSS, script, logo, fonts
 docker-compose.yml
 .env.example
 ```
 
 ## Seed data
 
-`backend/app/seed/menu.json` holds the restaurant's short rotating wine menu (64 wines), transcribed from the printed menu. The menu has no costs, stock, suppliers or glass prices, so those start empty. A wine whose vintage isn't printed is stored without one.
+`backend/app/seed/menu.json` holds 114 wines transcribed from two printed menus: the first short one and the December 2026 booklet. Where a wine is in both, the price is the first menu's. One wine has no printed price, so it isn't on the menu until it gets one. The menus have no costs, stock, suppliers or glass prices, so those start empty. A wine whose vintage isn't printed is stored without one.
