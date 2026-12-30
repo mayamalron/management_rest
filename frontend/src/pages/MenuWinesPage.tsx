@@ -9,7 +9,7 @@ import { useToast } from "../components/toastContext";
 import { WineGroups } from "../components/WineGroups";
 import { WineName } from "../components/WineName";
 import { he } from "../i18n/he";
-import { formatILS } from "../lib/format";
+import { formatILS, isPrice } from "../lib/format";
 import { defaultSection, matchesWine, menuSections, wineLabel } from "../lib/wines";
 
 const t = he.menu;
@@ -127,9 +127,6 @@ function Row({ wine: w, wines }: { wine: Wine; wines: Wine[] }) {
     </div>
   );
 }
-
-const PRICE = /^\d{1,7}(\.\d{1,2})?$/;
-const isPrice = (v: string) => PRICE.test(v.trim()) && Number(v) > 0;
 
 /** A wine that was never on the menu needs a price first. */
 function PriceForm({ wine, wines, onClose }: { wine: Wine; wines: Wine[]; onClose: () => void }) {
