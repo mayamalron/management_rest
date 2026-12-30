@@ -11,7 +11,7 @@ import anthropic
 import pytest
 from PIL import Image
 
-from app.ai.client import AIReply, ClaudeInvoiceAI
+from app.ai.client import AIReply, ClaudeAI
 from app.ai.errors import AIError
 from app.ai.schemas import ExtractedInvoice, LineMatch, MatchResult
 from app.models import DocumentType, Invoice, InvoiceLine, Wine, WineColor
@@ -253,8 +253,8 @@ class FakeStream:
         return self.result
 
 
-def _claude(monkeypatch, result) -> tuple[ClaudeInvoiceAI, dict]:
-    ai, sent = ClaudeInvoiceAI("test-key", "some-model"), {}
+def _claude(monkeypatch, result) -> tuple[ClaudeAI, dict]:
+    ai, sent = ClaudeAI("test-key", "some-model"), {}
 
     def stream(**request):
         sent.update(request)
@@ -324,12 +324,17 @@ def test_real_request_has_a_valid_schema(monkeypatch):
         bodies.append(json.loads(request.content))
         return httpx2.Response(401, json={"type": "error", "error": {"type": "x", "message": "x"}})
 
-    ai = ClaudeInvoiceAI("test-key", "some-model")
+    ai = ClaudeAI("test-key", "some-model")
     http = anthropic.DefaultHttpxClient(transport=httpx2.MockTransport(handler))
     ai.client = anthropic.Anthropic(api_key="test-key", http_client=http)
-    for call in (lambda: ai.read_invoice(b"x", "image/jpeg"), lambda: ai.match_wines({}, {})):
+    for call in (
+        lambda: ai.read_invoice(b"x", "image/jpeg"),
+        lambda: ai.match_wines({}, {}),
+        lambda: ai.advise_price("{}"),
+    ):
         with pytest.raises(AIError, match="ai_auth_failed"):
             call()
+    assert len(bodies) == 3
     for body in bodies:
         assert body["output_config"]["format"]["type"] == "json_schema"
         assert body["output_config"]["format"]["schema"]["additionalProperties"] is False

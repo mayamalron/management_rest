@@ -44,6 +44,7 @@ from app.services.invoice_math import round_money
 from app.services.sales import dashboard
 
 COMPETITOR_DAYS = 365  # older prices say little about today
+SHOWN_ORDER = ["keep", "target", "middle", "market"]
 SMALL_RISE = Decimal("1.01")  # a cost up by less than 1% isn't worth a flag
 
 
@@ -226,7 +227,7 @@ def price_options(figures: UnitFigures, settings: PricingSettingsIO) -> list[Pri
                 margin_percent=calc.margin_shown(price, figures.cost) if known else None,
             )
         )
-    return options
+    return sorted(options, key=lambda o: SHOWN_ORDER.index(o.kind))
 
 
 def _suggestion(

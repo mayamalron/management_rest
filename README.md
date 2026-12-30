@@ -11,9 +11,9 @@ See [SPEC.md](SPEC.md) for the full product & technical spec.
 | 1 | Foundation: Docker, FastAPI, Postgres, Alembic, auth, RTL app shell, seed | ✅ Done |
 | 2 | Wines, suppliers, menu listings CRUD; sold-out flow | ✅ Done |
 | 3 | Menu PDF: booklet template, preview, ordering, history | ✅ Done |
-| 4 | Invoice upload → AI extraction → review → confirm | ✅ Done (in review) |
-| 5 | Sales & stock: manual entry, POS import, stock count, dashboard | ✅ Done (in review) |
-| 6 | Pricing assistant | Not started |
+| 4 | Invoice upload → AI extraction → review → confirm | ✅ Done |
+| 5 | Sales & stock: manual entry, POS import, stock count, dashboard | ✅ Done |
+| 6 | Pricing: margins, flags, other restaurants' prices, AI advice | ✅ Done (in review) |
 
 ## Stack
 
@@ -44,11 +44,14 @@ docker compose exec api python -m app.seed   # restaurant, owner user, 114 wines
 - **תפריט:** preview the printed menu, produce the PDF, and open earlier ones. "הוספה והסרה של יינות" puts wines from the list on the menu or takes them off; a wine that comes back keeps its price and place. "הגדרות הדפסה" sets the cover title and the page format; "שינוי סדר" sets the order of sections, countries and wines. Sold-out wines are left out.
 - **חשבוניות:** upload a PDF or photo of a supplier invoice. The AI reads it, and you check the result next to the original: fields worth checking are marked, and each line is an existing wine, a new wine, or left out. Nothing changes in stock or costs until you confirm. After that the app offers to put new wines on the menu at a suggested price, and to bring back wines that were sold out. Owners and sommeliers only.
 - **מכירות:** best sellers and slow movers for the last 7, 30 or 90 days. "הזנת מכירות" enters sales by hand; "ייבוא מהקופה" imports a CSV from any POS: choose which column is which and match its items with wines, and both are remembered for the next file. Recorded sales can be deleted. Owners and sommeliers only.
+- **תמחור:** cost, price, markup and gross margin of every wine, by bottle and glass. "לבדיקה" lists wines on the menu whose margin is below the target, whose cost went up since the price was set, or whose price is far from other restaurants'. Costs come from confirmed invoices or are entered by hand under "בלי עלות", before VAT. Tap a wine to see prices worth considering and set one, with undo. "מחירים במסעדות אחרות" keeps what others charge, entered by hand or imported from a CSV. "הגדרות תמחור" sets the target margin, the gap worth checking and how prices are rounded. Owners and sommeliers only.
 - **ספקים:** supplier contact details. On a phone it is under "עוד".
 
-### Reading invoices with AI
+### Using AI
 
 Put an Anthropic API key in `.env` (`ANTHROPIC_API_KEY`) and run `docker compose up -d`. Each invoice is sent to the Claude API and billed to that key. Without a key, invoices can be uploaded and filled in by hand.
+
+With a key, a wine's pricing page also offers advice. All prices and margins are computed in code ([`pricing_math.py`](backend/app/services/pricing_math.py)); Claude only chooses one of the computed prices and explains it in Hebrew. An answer with a number that wasn't in the data is rejected, and no price changes until someone sets it. Names of suppliers and other restaurants are not sent.
 
 After pulling a new version, run `docker compose up -d --build`: it installs new dependencies (from phase 3, headless Chromium for the PDF) and applies new migrations.
 
