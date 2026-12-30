@@ -8,7 +8,7 @@ export function WineName({ wine: w }: { wine: Wine }) {
   return (
     <>
       <bdi>{w.producer}</bdi> · <bdi>{w.name}</bdi>{" "}
-      {w.vintage && <span className="num text-stone-500">{w.vintage}</span>}
+      {w.vintage && <span className="num font-normal text-stone-500">{w.vintage}</span>}
     </>
   );
 }

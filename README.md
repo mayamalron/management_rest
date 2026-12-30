@@ -19,7 +19,7 @@ See [SPEC.md](SPEC.md) for the full product & technical spec.
 
 - **Backend:** Python 3.12, FastAPI, SQLAlchemy 2 (typed ORM), Alembic, Pydantic v2, pytest. Dependencies managed with [uv](https://docs.astral.sh/uv/).
 - **Database:** PostgreSQL 16.
-- **Frontend:** React + TypeScript + Vite, TanStack Query, React Router, Tailwind CSS v4 (RTL via logical utilities), Heebo font.
+- **Frontend:** React + TypeScript + Vite, TanStack Query, React Router, Tailwind CSS v4 (RTL via logical utilities), Tel Aviv font (licensed, added locally: see [`frontend/public/fonts`](frontend/public/fonts/README.md)) with Heebo as fallback.
 - **Infra:** Docker Compose (`db`, `api`, `web`).
 
 ## Run it locally

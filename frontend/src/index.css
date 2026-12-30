@@ -3,8 +3,30 @@
 @import "@fontsource/heebo/500.css";
 @import "@fontsource/heebo/700.css";
 
+/* Tel Aviv (Fontef) is licensed, so its files are not in the repo: see public/fonts/README.md.
+   Without them the browser falls back to Heebo. The family has no medium weight, so 500 uses Bold. */
+@font-face {
+  font-family: "Tel Aviv";
+  src: url("/fonts/telaviv-modernistregular.otf") format("opentype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Tel Aviv";
+  src: url("/fonts/telaviv-modernistbold.otf") format("opentype");
+  font-weight: 500 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Tel Aviv Display";
+  src: url("/fonts/telaviv-brutalistbold.otf") format("opentype");
+  font-weight: 700;
+  font-display: swap;
+}
+
 @theme {
-  --font-sans: "Heebo", system-ui, sans-serif;
+  --font-sans: "Tel Aviv", "Heebo", system-ui, sans-serif;
+  --font-display: "Tel Aviv Display", "Heebo", system-ui, sans-serif;
   --color-wine-50: #fbf4f5;
   --color-wine-100: #f5e3e6;
   --color-wine-200: #e9c3ca;
@@ -22,6 +44,12 @@ html {
 
 body {
   @apply font-sans text-stone-900 antialiased;
+}
+
+h1,
+h2,
+legend {
+  @apply font-display;
 }
 
 /* Prices and numbers read left-to-right even inside RTL text. */

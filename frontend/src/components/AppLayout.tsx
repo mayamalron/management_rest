@@ -46,7 +46,7 @@ export function AppLayout() {
     <div className="min-h-dvh md:flex">
       <aside className="hidden md:flex md:w-60 md:shrink-0 md:flex-col md:border-e md:border-stone-200 md:bg-white">
         <div className="px-5 py-6">
-          <div className="text-lg font-bold text-wine-800">{he.appName}</div>
+          <div className="font-display text-lg font-bold text-wine-800">{he.appName}</div>
           {me && <div className="mt-1 text-sm text-stone-500">{me.restaurant.name}</div>}
         </div>
         <nav aria-label={he.appName} className="flex flex-1 flex-col gap-1 px-3">
@@ -88,7 +88,7 @@ export function AppLayout() {
       {/* Phone header */}
       <header className="sticky top-0 z-10 flex items-center justify-between border-b border-stone-200 bg-white/95 px-4 py-3 backdrop-blur md:hidden">
         <div>
-          <div className="font-bold text-wine-800">{he.appName}</div>
+          <div className="font-display font-bold text-wine-800">{he.appName}</div>
           {me && <div className="text-xs text-stone-500">{me.restaurant.name}</div>}
         </div>
         <button
