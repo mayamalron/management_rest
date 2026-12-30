@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
-from app.api import auth, listings, menu, suppliers, users, wines
+from app.api import auth, invoices, listings, menu, suppliers, users, wines
 from app.core.config import get_settings
 from app.core.db import SessionLocal
 
@@ -25,7 +25,7 @@ def create_app() -> FastAPI:
             s.execute(text("SELECT 1"))
         return {"status": "ok"}
 
-    for module in (auth, users, wines, suppliers, listings, menu):
+    for module in (auth, users, wines, suppliers, listings, menu, invoices):
         app.include_router(module.router, prefix="/api")
     return app
 

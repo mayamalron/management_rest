@@ -1,0 +1,81 @@
+{
+  "document_type": "invoice",
+  "supplier_name": "יבואני הדוגמה בע״מ",
+  "invoice_number": "10234",
+  "invoice_date": "2026-12-14",
+  "prices_include_vat": false,
+  "vat_percent": "18",
+  "subtotal": "1665.00",
+  "vat_amount": "299.70",
+  "total": "1964.70",
+  "lines": [
+    {
+      "raw_text": "לה קולאן דומיין דה פוטייר 2023",
+      "is_wine": true,
+      "producer": "דומיין דה פוטייר",
+      "name": "לה קולאן",
+      "vintage": 2023,
+      "color": "white",
+      "country": "צרפת",
+      "region": "עמק הלואר",
+      "grapes": null,
+      "bottle_size_ml": null,
+      "quantity": "12",
+      "unit_cost": "62.00",
+      "line_total": "744.00",
+      "uncertain_fields": [
+        "color"
+      ]
+    },
+    {
+      "raw_text": "Château Exemple Rouge 2021",
+      "is_wine": true,
+      "producer": "שאטו אקזמפל",
+      "name": "רוז'",
+      "vintage": 2021,
+      "color": "red",
+      "country": "צרפת",
+      "region": null,
+      "grapes": null,
+      "bottle_size_ml": null,
+      "quantity": "6",
+      "unit_cost": "85.50",
+      "line_total": "513.00",
+      "uncertain_fields": []
+    },
+    {
+      "raw_text": "בראנקו רזרבה קינטה דה סאייש",
+      "is_wine": true,
+      "producer": "קינטה דה סאייש",
+      "name": "בראנקו רזרבה",
+      "vintage": null,
+      "color": "white",
+      "country": "פורטוגל",
+      "region": "דאו",
+      "grapes": null,
+      "bottle_size_ml": null,
+      "quantity": "6",
+      "unit_cost": "58.00",
+      "line_total": "348.00",
+      "uncertain_fields": [
+        "color"
+      ]
+    },
+    {
+      "raw_text": "דמי הובלה",
+      "is_wine": false,
+      "producer": null,
+      "name": null,
+      "vintage": null,
+      "color": null,
+      "country": null,
+      "region": null,
+      "grapes": null,
+      "bottle_size_ml": null,
+      "quantity": "1",
+      "unit_cost": "60.00",
+      "line_total": "60.00",
+      "uncertain_fields": []
+    }
+  ]
+}

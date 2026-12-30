@@ -1,0 +1,65 @@
+{
+  "document_type": "invoice",
+  "supplier_name": "Vino Esempio Ltd",
+  "invoice_number": "77-018",
+  "invoice_date": "2026-12-20",
+  "prices_include_vat": true,
+  "vat_percent": "18",
+  "subtotal": "912.00",
+  "vat_amount": "164.16",
+  "total": "1076.16",
+  "lines": [
+    {
+      "raw_text": "Venturini Soave Classico DOC 750ml",
+      "is_wine": true,
+      "producer": "ונטוריני",
+      "name": "סואבה קלאסיקו",
+      "vintage": null,
+      "color": "white",
+      "country": "איטליה",
+      "region": "סואבה",
+      "grapes": null,
+      "bottle_size_ml": 750,
+      "quantity": "6",
+      "unit_cost": "70.80",
+      "line_total": "424.80",
+      "uncertain_fields": [
+        "color"
+      ]
+    },
+    {
+      "raw_text": "Barolo Esempio 2019 Magnum 1.5L",
+      "is_wine": true,
+      "producer": "אזמפיו",
+      "name": "בארולו",
+      "vintage": 2019,
+      "color": "red",
+      "country": "איטליה",
+      "region": "פיימונטה",
+      "grapes": "נביולו",
+      "bottle_size_ml": 1500,
+      "quantity": "2",
+      "unit_cost": "354.00",
+      "line_total": "708.00",
+      "uncertain_fields": [
+        "color"
+      ]
+    },
+    {
+      "raw_text": "Discount 5%",
+      "is_wine": false,
+      "producer": null,
+      "name": null,
+      "vintage": null,
+      "color": null,
+      "country": null,
+      "region": null,
+      "grapes": null,
+      "bottle_size_ml": null,
+      "quantity": null,
+      "unit_cost": null,
+      "line_total": "-56.64",
+      "uncertain_fields": []
+    }
+  ]
+}
