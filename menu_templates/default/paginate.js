@@ -24,6 +24,11 @@
     return page;
   };
 
+  // A frame that isn't displayed yet measures everything as 0, so wait until it is.
+  const probe = newPage();
+  sheets.append(probe);
+  while (!probe.firstChild.clientHeight) await new Promise((r) => setTimeout(r, 50));
+
   /** Fill pages. "whole" keeps short sections together, "groups" keeps countries together. */
   function layout(policy) {
     sheets.replaceChildren();
