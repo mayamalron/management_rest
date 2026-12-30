@@ -46,7 +46,7 @@ export function AppLayout() {
     <div className="min-h-dvh md:flex">
       <aside className="hidden md:flex md:w-60 md:shrink-0 md:flex-col md:border-e md:border-stone-200 md:bg-white">
         <div className="px-5 py-6">
-          <div className="font-display text-lg font-bold text-wine-800">{he.appName}</div>
+          <div className="font-display text-lg font-bold text-brand-800">{he.appName}</div>
           {me && <div className="mt-1 text-sm text-stone-500">{me.restaurant.name}</div>}
         </div>
         <nav aria-label={he.appName} className="flex flex-1 flex-col gap-1 px-3">
@@ -57,7 +57,7 @@ export function AppLayout() {
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] transition-colors ${
                   isActive
-                    ? "bg-wine-50 font-medium text-wine-800"
+                    ? "bg-brand-50 font-medium text-brand-800"
                     : "text-stone-600 hover:bg-stone-100"
                 }`
               }
@@ -76,7 +76,7 @@ export function AppLayout() {
             <button
               type="button"
               onClick={() => logout.mutate()}
-              className="mt-3 inline-flex items-center gap-2 text-stone-600 hover:text-wine-700"
+              className="mt-3 inline-flex items-center gap-2 text-stone-600 hover:text-brand-700"
             >
               <LogoutIcon className="size-4" />
               {he.auth.logout}
@@ -88,7 +88,7 @@ export function AppLayout() {
       {/* Phone header */}
       <header className="sticky top-0 z-10 flex items-center justify-between border-b border-stone-200 bg-white/95 px-4 py-3 backdrop-blur md:hidden">
         <div>
-          <div className="font-display font-bold text-wine-800">{he.appName}</div>
+          <div className="font-display font-bold text-brand-800">{he.appName}</div>
           {me && <div className="text-xs text-stone-500">{me.restaurant.name}</div>}
         </div>
         <button
@@ -116,7 +116,7 @@ export function AppLayout() {
             to={to}
             className={({ isActive }) =>
               `flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] ${
-                isActive ? "text-wine-800" : "text-stone-500"
+                isActive ? "text-brand-800" : "text-stone-500"
               }`
             }
           >
@@ -133,12 +133,12 @@ export function AppLayout() {
 export function MorePage() {
   return (
     <div className="mx-auto max-w-4xl">
-      <h1 className="mb-4 text-2xl font-bold text-wine-900">{he.nav.more}</h1>
+      <h1 className="mb-4 text-2xl font-bold text-brand-900">{he.nav.more}</h1>
       <ul className="divide-y divide-stone-200 rounded-xl border border-stone-200 bg-white">
         {MORE_ITEMS.map(({ to, label, icon: Icon }) => (
           <li key={to}>
             <NavLink to={to} className="flex items-center gap-3 px-4 py-4 text-stone-800">
-              <Icon className="size-5 text-wine-700" />
+              <Icon className="size-5 text-brand-700" />
               {label}
             </NavLink>
           </li>

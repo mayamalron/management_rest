@@ -69,7 +69,7 @@ export function SoldOutPage() {
   return (
     <div className={`mx-auto max-w-2xl ${selected ? "pb-32" : ""}`}>
       <div className="mb-4 flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold text-wine-900">{he.soldOut.title}</h1>
+        <h1 className="text-2xl font-bold text-brand-900">{he.soldOut.title}</h1>
         <button
           type="button"
           onClick={() => setSelected(selected ? null : new Set())}
@@ -84,7 +84,7 @@ export function SoldOutPage() {
         placeholder={he.soldOut.search}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        className="mb-6 w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-base outline-none focus:border-wine-600 focus:ring-2 focus:ring-wine-100"
+        className="mb-6 w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-base outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100"
       />
 
       {!data && <LoadState isError={isError} onRetry={() => refetch()} />}
@@ -111,7 +111,7 @@ export function SoldOutPage() {
                   type="button"
                   aria-label={he.soldOut.backLabel(wineLabel(w))}
                   onClick={() => markBack(w)}
-                  className="min-h-11 shrink-0 rounded-lg px-3 text-sm font-medium text-wine-800 hover:bg-wine-50"
+                  className="min-h-11 shrink-0 rounded-lg px-3 text-sm font-medium text-brand-800 hover:bg-brand-50"
                 >
                   {he.soldOut.back}
                 </button>
@@ -124,7 +124,7 @@ export function SoldOutPage() {
       <div className="space-y-6">
         {sections.map((section) => (
           <section key={section}>
-            <h2 className="mb-1 border-b border-wine-200 pb-1 text-lg font-bold text-wine-800">
+            <h2 className="mb-1 border-b border-brand-200 pb-1 text-lg font-bold text-brand-800">
               {section}
             </h2>
             <ul className="divide-y divide-stone-200">
@@ -138,7 +138,7 @@ export function SoldOutPage() {
                           type="checkbox"
                           checked={selected.has(w.listing.id)}
                           onChange={() => toggle(w.listing.id)}
-                          className="size-6 shrink-0 accent-wine-800"
+                          className="size-6 shrink-0 accent-brand-800"
                         />
                         <span>
                           <WineName wine={w} />
@@ -154,7 +154,7 @@ export function SoldOutPage() {
                         type="button"
                         aria-label={he.soldOut.markLabel(wineLabel(w))}
                         onClick={() => markOne(w)}
-                        className="min-h-11 shrink-0 rounded-lg border border-wine-200 bg-white px-5 font-medium text-wine-800 hover:bg-wine-50 active:bg-wine-100"
+                        className="min-h-11 shrink-0 rounded-lg border border-brand-200 bg-white px-5 font-medium text-brand-800 hover:bg-brand-50 active:bg-brand-100"
                       >
                         {he.soldOut.mark}
                       </button>
@@ -170,7 +170,7 @@ export function SoldOutPage() {
         <div className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 border-t border-stone-200 bg-white px-4 py-3 md:bottom-0 md:ms-60">
           <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-3">
             <fieldset className="flex items-center gap-4 text-sm">
-              <legend className="float-start me-1 text-stone-600">{he.soldOut.when}</legend>
+              <legend className="font-sans float-start me-1 text-stone-600">{he.soldOut.when}</legend>
               {[true, false].map((isYesterday) => (
                 <label key={String(isYesterday)} className="flex min-h-10 items-center gap-1.5">
                   <input
@@ -178,7 +178,7 @@ export function SoldOutPage() {
                     name="sold-out-day"
                     checked={yesterday === isYesterday}
                     onChange={() => setYesterday(isYesterday)}
-                    className="size-5 accent-wine-800"
+                    className="size-5 accent-brand-800"
                   />
                   {isYesterday ? he.soldOut.yesterday : he.soldOut.today}
                 </label>
@@ -188,7 +188,7 @@ export function SoldOutPage() {
               type="button"
               disabled={selected.size === 0 || setSoldOut.isPending}
               onClick={markSelected}
-              className="min-h-11 rounded-lg bg-wine-800 px-5 font-medium text-white hover:bg-wine-700 disabled:opacity-50"
+              className="min-h-11 rounded-lg bg-brand-800 px-5 font-medium text-white hover:bg-brand-700 disabled:opacity-50"
             >
               {he.soldOut.submitMany(selected.size)}
             </button>

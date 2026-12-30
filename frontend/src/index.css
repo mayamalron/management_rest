@@ -27,13 +27,13 @@
 @theme {
   --font-sans: "Tel Aviv", "Heebo", system-ui, sans-serif;
   --font-display: "Tel Aviv Display", "Heebo", system-ui, sans-serif;
-  --color-wine-50: #fbf4f5;
-  --color-wine-100: #f5e3e6;
-  --color-wine-200: #e9c3ca;
-  --color-wine-600: #8a2a40;
-  --color-wine-700: #6f2134;
-  --color-wine-800: #5b1a2b;
-  --color-wine-900: #3f1220;
+  --color-brand-50: #f1f3fb;
+  --color-brand-100: #e0e5f6;
+  --color-brand-200: #bcc6ea;
+  --color-brand-600: #3c4fb0;
+  --color-brand-700: #303f94;
+  --color-brand-800: #27337a;
+  --color-brand-900: #1a2254;
   --color-paper: #faf8f5;
 }
 
@@ -46,10 +46,12 @@ body {
   @apply font-sans text-stone-900 antialiased;
 }
 
-h1,
-h2,
-legend {
-  @apply font-display;
+@layer base {
+  h1,
+  h2,
+  legend {
+    @apply font-display;
+  }
 }
 
 /* Prices and numbers read left-to-right even inside RTL text. */

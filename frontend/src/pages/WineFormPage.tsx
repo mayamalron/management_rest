@@ -133,12 +133,12 @@ function WineForm({ wine, wines }: { wine?: Wine; wines: Wine[] }) {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="mb-4 text-2xl font-bold text-wine-900">
+      <h1 className="mb-4 text-2xl font-bold text-brand-900">
         {wine ? he.wines.edit : he.wines.add}
       </h1>
       <form onSubmit={onSubmit} noValidate className="space-y-6">
         <fieldset className="grid gap-4 sm:grid-cols-2">
-          <legend className="mb-3 text-lg font-bold text-wine-800">{he.wines.details}</legend>
+          <legend className="mb-3 text-lg font-bold text-brand-800">{he.wines.details}</legend>
           <TextField label={he.wines.producer} value={form.producer} onChange={set("producer")} error={shown.producer} maxLength={200} />
           <TextField label={he.wines.name} value={form.name} onChange={set("name")} error={shown.name} maxLength={300} />
           <SelectField
@@ -163,7 +163,7 @@ function WineForm({ wine, wines }: { wine?: Wine; wines: Wine[] }) {
               type="checkbox"
               checked={form.onMenu}
               onChange={(e) => set("onMenu")(e.target.checked)}
-              className="size-5 accent-wine-800"
+              className="size-5 accent-brand-800"
             />
             {he.wines.onMenu}
           </label>
@@ -209,7 +209,7 @@ function PriceHistory({ wineId }: { wineId: string }) {
   if (!data?.length) return null;
   return (
     <section className="mt-8">
-      <h2 className="mb-2 text-lg font-bold text-wine-800">{he.wines.priceHistory}</h2>
+      <h2 className="mb-2 text-lg font-bold text-brand-800">{he.wines.priceHistory}</h2>
       <ul className="divide-y divide-stone-200 text-sm">
         {data.map((p) => (
           <li key={p.id} className="flex justify-between gap-4 py-2">

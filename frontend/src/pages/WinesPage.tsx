@@ -27,13 +27,13 @@ export function WinesPage() {
     <div className="mx-auto max-w-4xl">
       <div className="mb-4 flex items-center justify-between gap-4">
         <div className="flex items-baseline gap-3">
-          <h1 className="text-2xl font-bold text-wine-900">{he.wines.title}</h1>
+          <h1 className="text-2xl font-bold text-brand-900">{he.wines.title}</h1>
           {data && <span className="text-sm text-stone-500">{he.wines.count(total)}</span>}
         </div>
         {canEdit && (
           <Link
             to="/wines/new"
-            className="rounded-lg bg-wine-800 px-4 py-2.5 text-sm font-medium text-white hover:bg-wine-700"
+            className="rounded-lg bg-brand-800 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-700"
           >
             {he.wines.add}
           </Link>
@@ -45,7 +45,7 @@ export function WinesPage() {
         placeholder={he.wines.search}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        className="mb-6 w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-base outline-none focus:border-wine-600 focus:ring-2 focus:ring-wine-100"
+        className="mb-6 w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-base outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100"
       />
 
       {isPending && <p className="text-stone-500">{he.common.loading}</p>}
@@ -64,7 +64,7 @@ export function WinesPage() {
           <section key={g.color} aria-labelledby={`sec-${g.color}`}>
             <h2
               id={`sec-${g.color}`}
-              className="mb-2 border-b border-wine-200 pb-1 text-lg font-bold text-wine-800"
+              className="mb-2 border-b border-brand-200 pb-1 text-lg font-bold text-brand-800"
             >
               {he.colors[g.color]}
             </h2>

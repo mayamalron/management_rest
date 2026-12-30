@@ -14,11 +14,11 @@ export function SuppliersPage() {
   return (
     <div className="mx-auto max-w-4xl">
       <div className="mb-4 flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold text-wine-900">{he.suppliers.title}</h1>
+        <h1 className="text-2xl font-bold text-brand-900">{he.suppliers.title}</h1>
         {canEdit && (
           <Link
             to="/suppliers/new"
-            className="rounded-lg bg-wine-800 px-4 py-2.5 text-sm font-medium text-white hover:bg-wine-700"
+            className="rounded-lg bg-brand-800 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-700"
           >
             {he.suppliers.add}
           </Link>
@@ -31,7 +31,7 @@ export function SuppliersPage() {
           <li key={s.id} className="flex items-center justify-between gap-4 py-3">
             <div className="min-w-0">
               {canEdit ? (
-                <Link to={`/suppliers/${s.id}`} className="font-medium text-wine-800 underline">
+                <Link to={`/suppliers/${s.id}`} className="font-medium text-brand-800 underline">
                   <bdi>{s.name}</bdi>
                 </Link>
               ) : (
@@ -45,7 +45,7 @@ export function SuppliersPage() {
             </div>
             <div className="flex shrink-0 flex-col items-end text-sm">
               {s.phone && (
-                <a href={`tel:${s.phone}`} className="num py-1 text-wine-800">
+                <a href={`tel:${s.phone}`} className="num py-1 text-brand-800">
                   {s.phone}
                 </a>
               )}
@@ -120,7 +120,7 @@ function SupplierForm({ supplier }: { supplier?: Supplier }) {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="mb-4 text-2xl font-bold text-wine-900">
+      <h1 className="mb-4 text-2xl font-bold text-brand-900">
         {supplier ? he.suppliers.edit : he.suppliers.add}
       </h1>
       <form onSubmit={onSubmit} noValidate className="space-y-4">

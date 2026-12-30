@@ -2,7 +2,7 @@ import { type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes, 
 import { he } from "../i18n/he";
 
 const inputClass =
-  "w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-base outline-none focus:border-wine-600 focus:ring-2 focus:ring-wine-100";
+  "w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-base outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100";
 
 interface FieldProps {
   label: string;
@@ -104,7 +104,7 @@ export function FormActions({ saving, onCancel }: { saving: boolean; onCancel: (
       <button
         type="submit"
         disabled={saving}
-        className="flex-1 rounded-lg bg-wine-800 px-6 py-3 font-medium text-white hover:bg-wine-700 disabled:opacity-60 sm:flex-none"
+        className="flex-1 rounded-lg bg-brand-800 px-6 py-3 font-medium text-white hover:bg-brand-700 disabled:opacity-60 sm:flex-none"
       >
         {saving ? he.common.saving : he.common.save}
       </button>
