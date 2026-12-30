@@ -7,6 +7,7 @@ import { InvoicesPage } from "./pages/InvoicesPage";
 import { LoginPage } from "./pages/LoginPage";
 import { MenuOrderPage } from "./pages/MenuOrderPage";
 import { MenuPage } from "./pages/MenuPage";
+import { MenuWinesPage } from "./pages/MenuWinesPage";
 import { NotFoundPage, PlaceholderPage } from "./pages/PlaceholderPage";
 import { SalesEntryPage } from "./pages/SalesEntryPage";
 import { SalesImportPage } from "./pages/SalesImportPage";
@@ -38,6 +39,7 @@ export function App() {
         <Route path="/suppliers/:id" element={<SupplierFormPage />} />
         <Route path="/more" element={<MorePage />} />
         <Route path="/menu" element={<MenuPage />} />
+        <Route path="/menu/wines" element={<MenuWinesPage />} />
         <Route path="/menu/order" element={<MenuOrderPage />} />
         <Route path="/invoices" element={<InvoicesPage />} />
         <Route path="/invoices/:id" element={<InvoicePage />} />

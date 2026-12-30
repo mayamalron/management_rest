@@ -1,5 +1,6 @@
 import { COLOR_ORDER, type Listing, type Wine, type WineColor } from "../api/types";
 import { he } from "../i18n/he";
+import { countryGroups } from "./menuOrder";
 
 export type ListedWine = Wine & { listing: Listing };
 
@@ -38,4 +39,26 @@ export function menuSections(wines: Wine[]): string[] {
 /** The menu section already used for this color, so new wines join the existing one. */
 export function defaultSection(wines: Wine[], color: WineColor): string {
   return onMenu(wines).find((w) => w.color === color)?.listing.section ?? he.colors[color];
+}
+
+export interface ColorGroup {
+  color: WineColor;
+  countries: { country: string | null; wines: Wine[] }[];
+}
+
+/**
+ * By color, then country. Countries keep the order of the list, which is the menu order,
+ * so the list reads like the printed menu. Wines without a country come last.
+ */
+export function colorGroups(wines: Wine[]): ColorGroup[] {
+  return COLOR_ORDER.map((color) => {
+    const groups = countryGroups(wines.filter((w) => w.color === color));
+    return {
+      color,
+      countries: [
+        ...groups.filter((g) => g.country !== null),
+        ...groups.filter((g) => g.country === null),
+      ],
+    };
+  }).filter((g) => g.countries.length > 0);
 }

@@ -39,9 +39,9 @@ docker compose exec api python -m app.seed   # restaurant, owner user, 114 wines
 
 ## Using the app
 
-- **יינות:** search the list, add a wine, or tap one to edit its details, menu section and prices.
+- **יינות:** all the restaurant's wines by color and then country. Search the list, add a wine, or tap one to edit its details, menu section and prices.
 - **אזלו:** one tap marks a wine sold out, with undo. "סימון מרובה" records several at once, dated yesterday or today.
-- **תפריט:** preview the printed menu, produce the PDF, and open earlier ones. "הגדרות הדפסה" sets the cover title and the page format; "שינוי סדר" sets the order of sections, countries and wines. Sold-out wines are left out.
+- **תפריט:** preview the printed menu, produce the PDF, and open earlier ones. "הוספה והסרה של יינות" puts wines from the list on the menu or takes them off; a wine that comes back keeps its price and place. "הגדרות הדפסה" sets the cover title and the page format; "שינוי סדר" sets the order of sections, countries and wines. Sold-out wines are left out.
 - **חשבוניות:** upload a PDF or photo of a supplier invoice. The AI reads it, and you check the result next to the original: fields worth checking are marked, and each line is an existing wine, a new wine, or left out. Nothing changes in stock or costs until you confirm. After that the app offers to put new wines on the menu at a suggested price, and to bring back wines that were sold out. Owners and sommeliers only.
 - **מכירות ומלאי:** best sellers, slow movers, stock, estimated days left and stock value at cost, for the last 7, 30 or 90 days. "הזנת מכירות" enters sales by hand; "ייבוא מהקופה" imports a CSV from any POS: choose which column is which and match its items with wines, and both are remembered for the next file. "ספירת מלאי" sets the stock to what you counted. Recorded sales can be deleted. Owners and sommeliers only.
 - **ספקים:** supplier contact details. On a phone it is under "עוד".

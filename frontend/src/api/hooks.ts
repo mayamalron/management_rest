@@ -105,6 +105,27 @@ export function useSaveWine(id?: string) {
   });
 }
 
+/** Take a wine off the menu, or put it on. A wine that was never on it needs a listing. */
+export function useSetOnMenu(wineId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (change: { onMenu: boolean } | { listing: NonNullable<WineInput["listing"]> }) =>
+      "listing" in change
+        ? api<Wine>(`/wines/${wineId}/listing`, {
+            method: "PUT",
+            body: JSON.stringify(change.listing),
+          })
+        : api<Wine>(`/wines/${wineId}/on-menu`, {
+            method: "PUT",
+            body: JSON.stringify({ on_menu: change.onMenu }),
+          }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: queryKeys.menu });
+      return qc.invalidateQueries({ queryKey: queryKeys.wines, exact: true });
+    },
+  });
+}
+
 /** Archive a wine, or bring an archived one back. */
 export function useArchiveWine() {
   const qc = useQueryClient();

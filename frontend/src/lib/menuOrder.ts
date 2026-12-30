@@ -1,13 +1,13 @@
 import type { MenuSection, MenuWine } from "../api/types";
 
-export interface CountryGroup {
+export interface CountryGroup<W = MenuWine> {
   country: string | null;
-  wines: MenuWine[];
+  wines: W[];
 }
 
 /** Same rule as the printed menu: countries by first appearance, no country first. */
-export function countryGroups(wines: MenuWine[]): CountryGroup[] {
-  const groups = new Map<string | null, MenuWine[]>([[null, []]]);
+export function countryGroups<W extends { country: string | null }>(wines: W[]): CountryGroup<W>[] {
+  const groups = new Map<string | null, W[]>([[null, []]]);
   for (const w of wines) groups.set(w.country, [...(groups.get(w.country) ?? []), w]);
   return [...groups].map(([country, ws]) => ({ country, wines: ws })).filter((g) => g.wines.length);
 }
