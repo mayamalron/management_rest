@@ -104,4 +104,4 @@ docker-compose.yml
 
 ## Seed data
 
-`backend/app/seed/menu.json` holds 114 wines transcribed from two printed menus: the first short one and the December 2026 booklet. Where a wine is in both, the price is the first menu's. One wine has no printed price, so it isn't on the menu until it gets one. The menus have no costs, stock, suppliers or glass prices, so those start empty. A wine whose vintage isn't printed is stored without one.
+`backend/app/seed/menu.json` holds 114 wines transcribed from two printed menus: the first short one and the December 2026 booklet. Where a wine is in both, the price is the booklet's. One wine has no printed price, so it isn't on the menu until it gets one. The menus have no costs, stock, suppliers or glass prices, so those start empty. A wine whose vintage isn't printed is stored without one.

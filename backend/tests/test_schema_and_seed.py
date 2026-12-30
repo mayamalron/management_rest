@@ -38,11 +38,11 @@ def test_seed_loads_the_restaurant_menu(db):
     ).all()
     # Counts and price totals of each section, checked against the printed menus.
     assert {s: (n, total) for s, n, total in sections} == {
-        "לבנים": (60, Decimal(13315)),
+        "לבנים": (60, Decimal(13377)),
         "מבעבעים": (4, Decimal(1731)),
-        "רוזה": (8, Decimal(1389)),
-        "כתום": (6, Decimal(1492)),
-        "אדומים": (35, Decimal(9692)),
+        "רוזה": (8, Decimal(1424)),
+        "כתום": (6, Decimal(1488)),
+        "אדומים": (35, Decimal(9732)),
     }
     # One wine has no printed price, so it is not on the menu.
     assert _count(db, MenuPriceHistory, r) == 113
