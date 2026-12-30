@@ -12,7 +12,7 @@ from app.models.enums import (
 from app.models.inventory import CompetitorPrice, Sale, StockMovement
 from app.models.invoice import Invoice, InvoiceLine
 from app.models.restaurant import Restaurant, User
-from app.models.wine import MenuListing, Supplier, Wine, WineCost
+from app.models.wine import MenuListing, MenuPriceHistory, Supplier, Wine, WineCost
 
 __all__ = [
     "Base",
@@ -21,6 +21,7 @@ __all__ = [
     "InvoiceLine",
     "InvoiceStatus",
     "MenuListing",
+    "MenuPriceHistory",
     "MovementType",
     "Restaurant",
     "Role",

@@ -61,3 +61,7 @@ def require_role(*roles: Role) -> Callable[[User], User]:
         return user
 
     return dep
+
+
+# Who may change wines, prices and suppliers. Staff can read, and mark wines sold out.
+menu_editor = require_role(Role.owner, Role.sommelier)

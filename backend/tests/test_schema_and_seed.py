@@ -7,7 +7,7 @@ from alembic.migration import MigrationContext
 from sqlalchemy import func, select
 
 from app.core.timeutil import format_date_he
-from app.models import Base, MenuListing, StockMovement, User, Wine, WineCost
+from app.models import Base, MenuListing, MenuPriceHistory, StockMovement, User, Wine, WineCost
 from app.seed.__main__ import DATA_FILE, seed
 
 
@@ -44,6 +44,7 @@ def test_seed_loads_the_restaurant_menu(db):
         "כתום": (4, Decimal(1102)),
         "אדום": (20, Decimal(4347)),
     }
+    assert _count(db, MenuPriceHistory, r) == 64
     # The menu doesn't list costs or stock, so none may be invented.
     assert _count(db, WineCost, r) == 0
     assert _count(db, StockMovement, r) == 0

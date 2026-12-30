@@ -46,9 +46,11 @@ class Wine(IdMixin, TenantMixin, TimestampMixin, Base):
     grapes: Mapped[str | None] = mapped_column(String(300))
     bottle_size_ml: Mapped[int] = mapped_column(Integer, default=750, server_default="750")
     notes: Mapped[str | None] = mapped_column(Text)
+    # Wines are archived, never deleted, so cost, price and sales history is kept.
+    archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     costs: Mapped[list["WineCost"]] = relationship(back_populates="wine")
-    listings: Mapped[list["MenuListing"]] = relationship(back_populates="wine")
+    listing: Mapped["MenuListing | None"] = relationship(back_populates="wine")
 
 
 class WineCost(IdMixin, TenantMixin, TimestampMixin, Base):
@@ -74,15 +76,16 @@ class WineCost(IdMixin, TenantMixin, TimestampMixin, Base):
 
 
 class MenuListing(IdMixin, TenantMixin, TimestampMixin, Base):
+    """A wine's place on the menu (at most one per wine). Off the menu = ``is_active`` False."""
+
     __tablename__ = "menu_listings"
     __table_args__ = (
         CheckConstraint("bottle_price >= 0", name="bottle_price_non_negative"),
         CheckConstraint("glass_price IS NULL OR glass_price >= 0", name="glass_price_non_negative"),
+        UniqueConstraint("wine_id"),
     )
 
-    wine_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("wines.id", ondelete="CASCADE"), index=True
-    )
+    wine_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("wines.id", ondelete="CASCADE"))
     section: Mapped[str] = mapped_column(String(100))
     bottle_price: Mapped[Money]
     glass_price: Mapped[Money | None]
@@ -91,4 +94,25 @@ class MenuListing(IdMixin, TenantMixin, TimestampMixin, Base):
     sold_out: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     sold_out_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
-    wine: Mapped[Wine] = relationship(back_populates="listings")
+    wine: Mapped[Wine] = relationship(back_populates="listing")
+    price_history: Mapped[list["MenuPriceHistory"]] = relationship(
+        back_populates="listing", order_by="MenuPriceHistory.changed_at.desc()"
+    )
+
+
+class MenuPriceHistory(IdMixin, TenantMixin, TimestampMixin, Base):
+    """Append-only menu prices: one row when a listing is created and one per price change."""
+
+    __tablename__ = "menu_price_history"
+
+    listing_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("menu_listings.id", ondelete="CASCADE"), index=True
+    )
+    bottle_price: Mapped[Money]
+    glass_price: Mapped[Money | None]
+    changed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    changed_by_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL")
+    )
+
+    listing: Mapped[MenuListing] = relationship(back_populates="price_history")

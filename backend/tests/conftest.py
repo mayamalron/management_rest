@@ -31,6 +31,7 @@ from app.models import MenuListing, Restaurant, Role, User, Wine, WineColor  # n
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 PASSWORD = "correct horse battery staple"
+PASSWORD_HASH = hash_password(PASSWORD)  # slow by design, so computed once
 
 
 def _ensure_database(url: str) -> None:
@@ -127,6 +128,7 @@ class Tenant:
     restaurant: Restaurant
     owner: User
     sommelier: User
+    staff: User
     wine: Wine
 
 
@@ -139,14 +141,20 @@ def make_tenant(db) -> Callable[[str], Tenant]:
         owner = User(
             restaurant_id=r.id,
             email=f"owner-{slug}@example.com",
-            password_hash=hash_password(PASSWORD),
+            password_hash=PASSWORD_HASH,
             role=Role.owner,
         )
         somm = User(
             restaurant_id=r.id,
             email=f"somm-{slug}@example.com",
-            password_hash=hash_password(PASSWORD),
+            password_hash=PASSWORD_HASH,
             role=Role.sommelier,
+        )
+        staff = User(
+            restaurant_id=r.id,
+            email=f"staff-{slug}@example.com",
+            password_hash=PASSWORD_HASH,
+            role=Role.staff,
         )
         wine = Wine(
             restaurant_id=r.id,
@@ -155,7 +163,7 @@ def make_tenant(db) -> Callable[[str], Tenant]:
             vintage=2020,
             color=WineColor.red,
         )
-        db.add_all([owner, somm, wine])
+        db.add_all([owner, somm, staff, wine])
         db.flush()
         db.add(
             MenuListing(
@@ -166,7 +174,7 @@ def make_tenant(db) -> Callable[[str], Tenant]:
             )
         )
         db.flush()
-        return Tenant(r, owner, somm, wine)
+        return Tenant(r, owner, somm, staff, wine)
 
     return factory
 

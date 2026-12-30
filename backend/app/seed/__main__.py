@@ -29,6 +29,7 @@ from app.models import (
     WineColor,
     WineCost,
 )
+from app.services.menu import record_price
 
 DATA_FILE = Path(__file__).with_name("menu.json")
 
@@ -100,18 +101,19 @@ def seed(db: Session, owner_email: str, owner_password: str, data: dict) -> Rest
         section = w["section"]
         order_by_section[section] = order_by_section.get(section, 0) + 10
         sold_out = bool(w.get("sold_out"))
-        db.add(
-            MenuListing(
-                restaurant_id=rid,
-                wine_id=wine.id,
-                section=section,
-                bottle_price=Decimal(str(w["bottle_price"])),
-                glass_price=Decimal(str(w["glass_price"])) if w.get("glass_price") else None,
-                display_order=order_by_section[section],
-                sold_out=sold_out,
-                sold_out_at=now if sold_out else None,
-            )
+        listing = MenuListing(
+            restaurant_id=rid,
+            wine_id=wine.id,
+            section=section,
+            bottle_price=Decimal(str(w["bottle_price"])),
+            glass_price=Decimal(str(w["glass_price"])) if w.get("glass_price") else None,
+            display_order=order_by_section[section],
+            sold_out=sold_out,
+            sold_out_at=now if sold_out else None,
         )
+        db.add(listing)
+        db.flush()
+        record_price(db, listing)
     return restaurant
 
 
