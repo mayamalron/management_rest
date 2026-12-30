@@ -32,6 +32,21 @@ class InvoiceStatus(StrEnum):
     failed = "failed"
 
 
+class DocumentType(StrEnum):
+    invoice = "invoice"
+    delivery_note = "delivery_note"
+    credit_note = "credit_note"
+    other = "other"
+
+
+class LineAction(StrEnum):
+    """What confirming the invoice does with a line."""
+
+    match = "match"  # receive stock of an existing wine
+    create = "create"  # create the wine first
+    skip = "skip"  # not a wine (delivery, deposit...), or left out by the user
+
+
 class MovementType(StrEnum):
     received = "received"
     sold = "sold"

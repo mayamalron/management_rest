@@ -2,7 +2,9 @@
 
 from app.models.base import Base, TenantMixin
 from app.models.enums import (
+    DocumentType,
     InvoiceStatus,
+    LineAction,
     MovementType,
     PageFormat,
     Role,
@@ -19,10 +21,12 @@ from app.models.wine import MenuListing, MenuPriceHistory, Supplier, Wine, WineC
 __all__ = [
     "Base",
     "CompetitorPrice",
+    "DocumentType",
     "GeneratedMenu",
     "Invoice",
     "InvoiceLine",
     "InvoiceStatus",
+    "LineAction",
     "MenuListing",
     "MenuPriceHistory",
     "MenuSettings",
