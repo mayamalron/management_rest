@@ -5,7 +5,7 @@ import { useConfirmInvoice, useSaveInvoice, useSuppliers } from "../api/hooks";
 import { COLOR_ORDER, type Invoice, type LineAction, type Wine, type WineColor } from "../api/types";
 import { FormError, SelectField, TextField } from "../components/form";
 import { useToast } from "../components/toastContext";
-import { WineName } from "../components/WineName";
+import { WinePicker } from "../components/WinePicker";
 import { he } from "../i18n/he";
 import { formatILS } from "../lib/format";
 import {
@@ -18,7 +18,6 @@ import {
   type LineForm,
   newLine,
 } from "../lib/invoiceForm";
-import { matchesWine } from "../lib/wines";
 
 const t = he.invoices;
 const SURE = 0.85;
@@ -305,6 +304,7 @@ function Line({ number, line, errors, wines, onChange, onRemove }: LineProps) {
         <div className="space-y-4">
           {line.action === "match" ? (
             <WinePicker
+              label={t.wine}
               wines={wines}
               value={line.wineId}
               onChange={(wineId) => onChange({ wineId })}
@@ -373,79 +373,6 @@ function NewWine({
       <TextField label={he.wines.country} value={line.country} onChange={set("country", "country")} maxLength={100} />
       <TextField label={he.wines.region} value={line.region} onChange={set("region", "region")} maxLength={200} />
       <TextField label={he.wines.grapes} value={line.grapes} onChange={set("grapes", "grapes")} maxLength={300} />
-    </div>
-  );
-}
-
-const MAX_RESULTS = 8;
-
-function WinePicker({
-  wines,
-  value,
-  onChange,
-  warn,
-  error,
-}: {
-  wines: Wine[];
-  value: string | null;
-  onChange: (id: string | null) => void;
-  warn?: string;
-  error?: string;
-}) {
-  const [query, setQuery] = useState("");
-  const selected = wines.find((w) => w.id === value);
-  if (selected)
-    return (
-      <div>
-        <p className="mb-1 text-sm font-medium text-stone-700">
-          {t.wine}
-          {warn && <span className="font-normal text-amber-800"> · {warn}</span>}
-        </p>
-        <div
-          className={`flex items-center justify-between gap-3 rounded-lg border px-3 py-2 ${
-            warn ? "border-amber-500 bg-amber-50" : "border-stone-300"
-          }`}
-        >
-          <span className="min-w-0">
-            <WineName wine={selected} />
-            {selected.bottle_size_ml !== 750 && (
-              <span className="num text-sm text-stone-500"> {selected.bottle_size_ml}</span>
-            )}
-          </span>
-          <button
-            type="button"
-            onClick={() => onChange(null)}
-            className="min-h-8 shrink-0 text-sm text-brand-800 underline"
-          >
-            {t.changeWine}
-          </button>
-        </div>
-      </div>
-    );
-  const found = query.trim() ? wines.filter((w) => matchesWine(w, query)).slice(0, MAX_RESULTS) : [];
-  return (
-    <div>
-      <TextField label={t.wine} type="search" placeholder={t.findWine} value={query} onChange={setQuery} error={error} autoComplete="off" />
-      {query.trim() && (
-        <ul className="mt-1 divide-y divide-stone-100 rounded-lg border border-stone-200 bg-white">
-          {found.map((w) => (
-            <li key={w.id}>
-              <button
-                type="button"
-                onClick={() => {
-                  setQuery("");
-                  onChange(w.id);
-                }}
-                className="min-h-11 w-full px-3 py-2 text-start hover:bg-stone-50"
-              >
-                <WineName wine={w} />{" "}
-                <span className="text-sm text-stone-500">{he.colors[w.color]}</span>
-              </button>
-            </li>
-          ))}
-          {found.length === 0 && <li className="px-3 py-2 text-stone-500">{he.wines.empty}</li>}
-        </ul>
-      )}
     </div>
   );
 }

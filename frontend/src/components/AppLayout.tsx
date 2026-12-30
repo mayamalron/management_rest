@@ -31,7 +31,7 @@ const MAIN_ITEMS: NavItem[] = [
 /** On a phone these sit under the "more" tab. */
 const MORE_ITEMS: NavItem[] = [
   { to: "/suppliers", label: he.nav.suppliers, icon: TruckIcon },
-  { to: "/sales", label: he.nav.sales, icon: ChartIcon },
+  { to: "/sales", label: he.nav.sales, icon: ChartIcon, editorsOnly: true },
   { to: "/pricing", label: he.nav.pricing, icon: TagIcon },
 ];
 const PHONE_TABS: NavItem[] = [...MAIN_ITEMS, { to: "/more", label: he.nav.more, icon: MoreIcon }];
@@ -135,11 +135,12 @@ export function AppLayout() {
 
 /** Phone "more" tab: links to the sections that don't fit in the bottom bar. */
 export function MorePage() {
+  const canEdit = useCanEdit();
   return (
     <div className="mx-auto max-w-4xl">
       <h1 className="mb-4 text-2xl font-bold text-brand-900">{he.nav.more}</h1>
       <ul className="divide-y divide-stone-200 rounded-xl border border-stone-200 bg-white">
-        {MORE_ITEMS.map(({ to, label, icon: Icon }) => (
+        {MORE_ITEMS.filter((item) => canEdit || !item.editorsOnly).map(({ to, label, icon: Icon }) => (
           <li key={to}>
             <NavLink to={to} className="flex items-center gap-3 px-4 py-4 text-stone-800">
               <Icon className="size-5 text-brand-700" />

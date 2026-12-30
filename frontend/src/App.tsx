@@ -8,7 +8,11 @@ import { LoginPage } from "./pages/LoginPage";
 import { MenuOrderPage } from "./pages/MenuOrderPage";
 import { MenuPage } from "./pages/MenuPage";
 import { NotFoundPage, PlaceholderPage } from "./pages/PlaceholderPage";
+import { SalesEntryPage } from "./pages/SalesEntryPage";
+import { SalesImportPage } from "./pages/SalesImportPage";
+import { SalesPage } from "./pages/SalesPage";
 import { SoldOutPage } from "./pages/SoldOutPage";
+import { StockCountPage } from "./pages/StockCountPage";
 import { SupplierFormPage, SuppliersPage } from "./pages/SuppliersPage";
 import { WineFormPage } from "./pages/WineFormPage";
 import { WinesPage } from "./pages/WinesPage";
@@ -37,7 +41,10 @@ export function App() {
         <Route path="/menu/order" element={<MenuOrderPage />} />
         <Route path="/invoices" element={<InvoicesPage />} />
         <Route path="/invoices/:id" element={<InvoicePage />} />
-        <Route path="/sales" element={<PlaceholderPage title={he.nav.sales} phase={5} />} />
+        <Route path="/sales" element={<SalesPage />} />
+        <Route path="/sales/new" element={<SalesEntryPage />} />
+        <Route path="/sales/import" element={<SalesImportPage />} />
+        <Route path="/sales/count" element={<StockCountPage />} />
         <Route path="/pricing" element={<PlaceholderPage title={he.nav.pricing} phase={6} />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

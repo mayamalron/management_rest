@@ -1,15 +1,22 @@
 import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, api } from "./client";
 import type {
+  Dashboard,
+  FileColumns,
   GeneratedMenu,
   Invoice,
   InvoiceInput,
+  ImportCheck,
+  ImportOptions,
   InvoiceListItem,
   Me,
   Menu,
   MenuSection,
   MenuSettings,
   PricePoint,
+  SaleBatch,
+  SalesInput,
+  StockMovement,
   Supplier,
   SupplierInput,
   Wine,
@@ -24,6 +31,8 @@ export const queryKeys = {
   menu: ["menu"] as const,
   menuPreview: ["menu", "preview"] as const,
   invoices: ["invoices"] as const,
+  sales: ["sales"] as const,
+  stock: ["sales", "stock"] as const,
   invoice: (id: string) => ["invoices", id] as const,
 };
 
@@ -292,6 +301,7 @@ export function useConfirmInvoice(id: string) {
     const invoice = await api<Invoice>(`/invoices/${id}/confirm`, { method: "POST" });
     // It may have created wines and a supplier.
     void qc.invalidateQueries({ queryKey: queryKeys.suppliers });
+    void qc.invalidateQueries({ queryKey: queryKeys.sales });
     await qc.invalidateQueries({ queryKey: queryKeys.wines });
     return invoice;
   });
@@ -304,3 +314,82 @@ export function useDeleteInvoice() {
     onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.invoices, exact: true }),
   });
 }
+
+export function useDashboard(days: number) {
+  return useQuery({
+    queryKey: [...queryKeys.sales, "dashboard", days],
+    queryFn: () => api<Dashboard>(`/sales/dashboard?days=${days}`),
+    placeholderData: (previous) => previous,
+    staleTime: 0,
+  });
+}
+
+export function useSaleBatches() {
+  return useQuery({
+    queryKey: [...queryKeys.sales, "batches"],
+    queryFn: () => api<SaleBatch[]>("/sales/batches"),
+    staleTime: 0,
+  });
+}
+
+export function useStockMovements(wineId: string) {
+  return useQuery({
+    queryKey: [...queryKeys.stock, wineId],
+    queryFn: () => api<StockMovement[]>(`/stock/${wineId}/movements`),
+    staleTime: 0,
+  });
+}
+
+/** Every change to sales or stock changes the whole dashboard. */
+function useSalesMutation<In, Out>(send: (input: In) => Promise<Out>) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: send,
+    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.sales }),
+  });
+}
+
+const post = (body: unknown): RequestInit => ({ method: "POST", body: JSON.stringify(body) });
+
+export const useAddSales = () =>
+  useSalesMutation((body: SalesInput) => api<SaleBatch>("/sales", post(body)));
+
+export const useDeleteBatch = () =>
+  useSalesMutation((id: string) => api<void>(`/sales/batches/${id}`, { method: "DELETE" }));
+
+export const useCountStock = () =>
+  useSalesMutation((lines: { wine_id: string; bottles: string }[]) =>
+    api<void>("/stock/count", post({ lines })),
+  );
+
+export const useRecordBreakage = () =>
+  useSalesMutation((body: { wine_id: string; bottles: string; note: string }) =>
+    api<void>("/stock/breakage", post(body)),
+  );
+
+function salesForm(file: File, options?: ImportOptions): RequestInit {
+  const body = new FormData();
+  body.append("file", file);
+  if (options) body.append("options", JSON.stringify(options));
+  return { method: "POST", body };
+}
+
+/** The import sends the file with every step; the server keeps nothing until the last one. */
+export const useImportColumns = () =>
+  useMutation({ mutationFn: (file: File) => api<FileColumns>("/sales/import/columns", salesForm(file)) });
+
+interface ImportStep {
+  file: File;
+  options: ImportOptions;
+}
+
+export const useImportCheck = () =>
+  useMutation({
+    mutationFn: ({ file, options }: ImportStep) =>
+      api<ImportCheck>("/sales/import/check", salesForm(file, options)),
+  });
+
+export const useImportSales = () =>
+  useSalesMutation(({ file, options }: ImportStep) =>
+    api<SaleBatch>("/sales/import", salesForm(file, options)),
+  );
