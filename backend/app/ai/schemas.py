@@ -55,3 +55,10 @@ class LineMatch(BaseModel):
 
 class MatchResult(BaseModel):
     matches: list[LineMatch]
+
+
+class PriceAdvice(BaseModel):
+    choice: Literal["keep", "target", "middle", "market"] = Field(
+        description="The kind of the price you recommend, from the options"
+    )
+    explanation: str = Field(description="Why, in Hebrew, in two to four short sentences")
