@@ -10,22 +10,25 @@ Measured from the restaurant's printed wine menu of 01/12/2026 (A5 booklet, expo
 - One ink, `#004538`, on white.
 
 ## Type
-- Simpler **Bold** for everything, on a 16 pt line grid.
-- Section heading 18 pt, one empty line before and after. Country heading 14 pt, one empty line before.
-- Wine row 10 pt: `name. producer. grapes. region.` and the price right after it, no ₪ and no decimals.
+Taken from the restaurant's short wine menu (same page and ink):
+- Section heading Simpler Bold 14 pt, country heading Bold 11 pt, wine row Simpler **Regular** 11 pt, all on an
+  11 pt line grid. One empty line before a heading, none after it. (Heebo is larger than Simpler, so rows are set at 10.5 pt.)
+- Wine row: `name. producer. grapes. region.` and the price, no ₪ and no decimals. The prices form a column at
+  the far (left) edge of the page.
 - Rosé and orange have no country headings.
 
 ## Rules added for automatic layout
 - A heading always stays with its wines, and a wine is never left alone. A country that continues on the
   next page repeats its heading with "(המשך)".
-- A booklet is filled up with empty pages to a multiple of 4.
+- A folded booklet has a multiple of 4 pages. There are no empty pages: the lines open up (to 22 pt) until the text
+  fills the booklet, and a short menu ends its pages earlier.
 - Text shrinks by up to 10%, only if that saves pages.
 - Not in the printed menu: glass price (`כוס 45 / 180`), vintage after the name, and bottle size if it isn't 750 ml.
 
 ## Fonts
-Simpler is licensed and this repository is public, so its file is not here. Put the Bold file
-(`.woff2`, `.otf` or `.ttf`, with "Simpler" and "Bold" in its name) in `fonts/` and it is used at once;
-git ignores it. Until then the menu uses Heebo Bold (open licence, included).
+Simpler is licensed and this repository is public, so its file is not here. Put the Regular and
+Bold files (`.woff2`, `.otf` or `.ttf`, with "Simpler" and the weight in the name) in `fonts/` and they are used at
+once; git ignores them. Until then the menu uses Heebo (open licence, included).
 
 ## Food menu (same house style)
 Seen in the printed food menu; useful for the later kitchen module.

@@ -1,9 +1,10 @@
-/* Measured from the restaurant's printed A5 menu (see DESIGN.md). Lengths are the printed
-   points times --base (page size) and, for text, --fit (slight shrink to save pages). */
+/* Measured from the restaurant's printed menus (see DESIGN.md). Lengths are the printed points
+   times --base (page size) and, for text, --fit (slight shrink to save pages). --lead opens up
+   the lines to fill the pages. */
 :root {
   --ink: #004538;
   --t: calc(var(--base) * var(--fit));
-  --line: calc(16pt * var(--t));
+  --line: calc(11pt * var(--t) * var(--lead));
 }
 *, ::before, ::after { box-sizing: border-box; margin: 0; padding: 0; }
 /* Phones enlarge text by themselves, which would paginate the preview unlike the PDF. */
@@ -11,7 +12,7 @@ html { -webkit-text-size-adjust: none; text-size-adjust: none; -webkit-print-col
 body {
   color: var(--ink);
   font-family: "Simpler", "Menu Heebo Hebrew", "Menu Heebo Latin", sans-serif;
-  font-weight: 700;
+  font-weight: 400;
 }
 #sheets { width: max-content; }
 /* flex: none, or a narrow preview squeezes the pages and lines wrap unlike the PDF. */
@@ -41,15 +42,14 @@ body {
   flex-direction: column;
 }
 h2, h3, .row { line-height: var(--line); letter-spacing: 0.02em; flex: none; }
-h2 { font-size: calc(18pt * var(--t)); margin-block: var(--line); }
-h3 { font-size: calc(14pt * var(--t)); margin-top: var(--line); }
+h2, h3 { font-weight: 700; }
+h2 { font-size: calc(14pt * var(--t)); margin-top: var(--line); }
+h3 { font-size: calc(11pt * var(--t)); margin-top: var(--line); }
 h2 + h3 { margin-top: 0; }
 .body > :first-child { margin-top: 0; }
-/* All text sits on one line grid; larger type is centred lower in its line, so lift it. */
-h2, h3 { position: relative; top: calc(-2pt * var(--t)); }
-.row { font-size: calc(10pt * var(--t)); }
-.end, .price { white-space: nowrap; }
-.price { margin-inline-start: calc(8pt * var(--t)); }
+/* The price is a column at the far edge of the page; a long wine wraps before it. */
+.row { display: flex; justify-content: space-between; gap: calc(10pt * var(--t)); font-size: calc(10.5pt * var(--t)); }
+.price { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .more { font-size: 0.7em; }
 
 .cover {
@@ -61,7 +61,7 @@ h2, h3 { position: relative; top: calc(-2pt * var(--t)); }
   align-items: center;
 }
 .logo svg { display: block; width: calc(85.1pt * var(--base)); }
-.title { margin-top: calc(-4pt * var(--base)); font-size: calc(12pt * var(--base)); line-height: calc(16pt * var(--base)); letter-spacing: 0.03em; }
+.title { font-weight: 700; margin-top: calc(-4pt * var(--base)); font-size: calc(12pt * var(--base)); line-height: calc(16pt * var(--base)); letter-spacing: 0.03em; }
 
 /* On-screen preview only. */
 @media screen {

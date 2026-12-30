@@ -184,39 +184,47 @@ def _page_size(s: MenuSettings) -> tuple[float, float]:
     return _A5
 
 
+# Raise when the design changes, so PDFs in the old design show as out of date.
+DESIGN_VERSION = 2
+
+
 def menu_hash(menu: Menu, settings: MenuSettings) -> str:
-    content = [asdict(menu), settings.page_format, _page_size(settings)]
+    content = [DESIGN_VERSION, asdict(menu), settings.page_format, _page_size(settings)]
     return hashlib.sha256(json.dumps(content, ensure_ascii=False).encode()).hexdigest()
 
 
 FONT_FORMATS = {".woff2": "woff2", ".woff": "woff", ".otf": "opentype", ".ttf": "truetype"}
 
 
-def _font_face(family: str, path: Path) -> str:
+def _font_face(family: str, weight: int, path: Path) -> str:
     data = base64.b64encode(path.read_bytes()).decode()
     fmt = FONT_FORMATS[path.suffix.lower()]
     return (
-        f'@font-face {{ font-family: "{family}"; font-weight: 700; '
+        f'@font-face {{ font-family: "{family}"; font-weight: {weight}; '
         f'src: url("data:font/{path.suffix[1:].lower()};base64,{data}") format("{fmt}"); }}'
     )
 
 
 def _font_css(folder: Path) -> str:
-    """Heebo is in the repo; Simpler Bold is licensed and used only if its file was added."""
+    """Heebo is in the repo; Simpler is licensed and used only if its files were added."""
     faces = [
-        _font_face("Menu Heebo Hebrew", folder / "heebo-hebrew-700-normal.woff2"),
-        _font_face("Menu Heebo Latin", folder / "heebo-latin-700-normal.woff2"),
+        _font_face(
+            f"Menu Heebo {script}", weight, folder / f"heebo-{script.lower()}-{weight}-normal.woff2"
+        )
+        for script in ("Hebrew", "Latin")
+        for weight in (400, 700)
     ]
-    for path in sorted(folder.iterdir()):
-        name = path.stem.lower()
-        if (
-            path.suffix.lower() in FONT_FORMATS
-            and "simpler" in name
-            and "bold" in name
-            and not any(x in name for x in ("semi", "mono"))
-        ):
-            faces.append(_font_face("Simpler", path))
-            break
+    for weight, style in ((400, "regular"), (700, "bold")):
+        for path in sorted(folder.iterdir()):
+            name = path.stem.lower()
+            if (
+                path.suffix.lower() in FONT_FORMATS
+                and "simpler" in name
+                and style in name
+                and not any(x in name for x in ("semi", "mono"))
+            ):
+                faces.append(_font_face("Simpler", weight, path))
+                break
     return "\n".join(faces)
 
 
