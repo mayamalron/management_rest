@@ -70,6 +70,11 @@ function InvoiceScreen({ id }: { id: string }) {
       <h1 className="mt-1 mb-4 text-2xl font-bold text-brand-900">
         <bdi>{invoice.supplier ?? invoice.filename ?? t.unknownSupplier}</bdi>
       </h1>
+      {invoice.email_from && (
+        <p className="-mt-3 mb-4 text-sm break-words text-stone-500">
+          {t.mailbox.from} <bdi>{invoice.email_from}</bdi>
+        </p>
+      )}
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <Pages invoice={invoice} />
         <div className="min-w-0">

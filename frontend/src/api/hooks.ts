@@ -14,6 +14,7 @@ import type {
   ImportCheck,
   ImportOptions,
   InvoiceListItem,
+  InvoiceMailbox,
   Me,
   Menu,
   MenuSection,
@@ -41,6 +42,7 @@ export const queryKeys = {
   menu: ["menu"] as const,
   menuPreview: ["menu", "preview"] as const,
   invoices: ["invoices"] as const,
+  invoiceMailbox: ["invoice-mailbox"] as const,
   sales: ["sales"] as const,
   stock: ["sales", "stock"] as const,
   pricing: ["pricing"] as const,
@@ -268,7 +270,24 @@ export function useInvoices() {
     queryKey: queryKeys.invoices,
     queryFn: () => api<InvoiceListItem[]>("/invoices"),
     staleTime: 0,
-    refetchInterval: (q) => (q.state.data?.some((i) => i.reading) ? 4000 : false),
+    refetchInterval: (q) => (q.state.data?.some((i) => i.reading) ? 4000 : 60_000), // new ones come by email,
+  });
+}
+
+export function useInvoiceMailbox() {
+  return useQuery({
+    queryKey: queryKeys.invoiceMailbox,
+    queryFn: () => api<InvoiceMailbox>("/invoice-mailbox"),
+    refetchInterval: 60_000,
+  });
+}
+
+export function useMailHandled() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      api<void>(`/invoice-mailbox/messages/${id}/handled`, { method: "POST" }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.invoiceMailbox }),
   });
 }
 

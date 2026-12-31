@@ -2,7 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
-import type { Invoice, InvoiceLine, Role, Wine } from "../api/types";
+import type { Invoice, InvoiceLine, InvoiceMailbox, Role, Wine } from "../api/types";
 import { mockFetch, renderWithProviders } from "../test/utils";
 
 const wine = (id: string, name: string): Wine => ({
@@ -58,6 +58,7 @@ const extracted = (): Invoice => ({
   invoice_date: "2026-12-14",
   total_amount: "877.92",
   filename: "a.pdf",
+  email_from: null,
   created_at: "2026-12-15T10:00:00Z",
   page_count: 1,
   prices_include_vat: false,
@@ -77,6 +78,7 @@ const extracted = (): Invoice => ({
 let role: Role;
 let invoice: Invoice;
 let wines: Wine[];
+let mailbox: InvoiceMailbox;
 let sent: { method: string; url: string; body: unknown }[];
 let replies: Record<string, { status: number; body?: unknown }>;
 
@@ -84,6 +86,7 @@ beforeEach(() => {
   role = "sommelier";
   invoice = extracted();
   wines = [wine("w1", "לבן"), wine("w2", "אחר")];
+  mailbox = { address: null, checked_at: null, error: null, attention: [] };
   sent = [];
   replies = {};
   mockFetch((url, init) => {
@@ -100,6 +103,7 @@ beforeEach(() => {
         body: { id: "u", email: "a@example.com", full_name: null, role, restaurant: { id: "r", name: "בוב" } },
       };
     if (url === "/api/wines") return { status: 200, body: wines };
+    if (url === "/api/invoice-mailbox") return { status: 200, body: mailbox };
     if (url === "/api/suppliers") return { status: 200, body: [] };
     if (url === "/api/invoices" && method === "GET") return { status: 200, body: [invoice] };
     if (url === "/api/invoices/i1" && method === "PUT") invoice = { ...invoice, status: "reviewed" };
@@ -136,6 +140,43 @@ describe("invoices", () => {
       ]),
     );
     expect(sent[0]!.body).toBeInstanceOf(FormData);
+  });
+
+  it("shows invoices that came by email and emails that need a person", async () => {
+    invoice = { ...invoice, email_from: "יקב <office@winery.example>" };
+    mailbox = {
+      address: "bills@example.com",
+      checked_at: "2026-12-31T10:05:00Z",
+      error: null,
+      attention: [
+        {
+          id: "m1",
+          sender: "ספק ב",
+          subject: "חשבונית חדשה",
+          sent_at: "2026-12-30T10:00:00Z",
+          invoice_count: 0,
+          problems: [{ filename: null, code: "mail_no_file" }],
+        },
+      ],
+    };
+    const user = open("/invoices");
+    expect(await screen.findByText("bills@example.com")).toBeInTheDocument();
+    expect(screen.getByText("31/12/2026 12:05")).toBeInTheDocument();
+    expect(await screen.findByText("יקב <office@winery.example>")).toBeInTheDocument();
+    expect(screen.getByText("מייל אחד לטיפול")).toBeInTheDocument();
+    expect(screen.getByText(/אולי יש בו קישור/)).toBeInTheDocument();
+    mailbox = { ...mailbox, attention: [] };
+    await user.click(screen.getByRole("button", { name: "טופל" }));
+    await waitFor(() => expect(screen.queryByText("מייל אחד לטיפול")).not.toBeInTheDocument());
+    expect(sent.map((s) => `${s.method} ${s.url}`)).toEqual([
+      "POST /api/invoice-mailbox/messages/m1/handled",
+    ]);
+  });
+
+  it("says when the mailbox doesn't work, and nothing when there is none", async () => {
+    mailbox = { ...mailbox, address: "bills@example.com", error: "mailbox_login" };
+    open("/invoices");
+    expect(await screen.findByRole("alert")).toHaveTextContent("סיסמת האפליקציה");
   });
 
   it("explains a refused file", async () => {

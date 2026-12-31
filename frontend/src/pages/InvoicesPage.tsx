@@ -4,6 +4,7 @@ import { errorText } from "../api/client";
 import { useCanEdit, useInvoices, useReadInvoice, useUploadInvoice } from "../api/hooks";
 import type { InvoiceListItem } from "../api/types";
 import { FormError, LoadState } from "../components/form";
+import { InvoiceMailbox } from "../components/InvoiceMailbox";
 import { he } from "../i18n/he";
 import { formatDate, formatILS } from "../lib/format";
 
@@ -58,6 +59,7 @@ function Invoices() {
           <FormError>{errorText(upload.error)}</FormError>
         </div>
       )}
+      <InvoiceMailbox />
       {!data ? (
         <LoadState isError={isError} onRetry={() => refetch()} />
       ) : data.length === 0 ? (
@@ -92,13 +94,18 @@ function InvoiceRow({ invoice: i }: { invoice: InvoiceListItem }) {
           <div className="truncate font-medium text-stone-900">
             <bdi>{i.supplier ?? i.filename ?? t.unknownSupplier}</bdi>
           </div>
+          {i.email_from && (
+            <div className="truncate text-sm text-stone-500">
+              {t.mailbox.from} <bdi>{i.email_from}</bdi>
+            </div>
+          )}
           <div className="text-sm text-stone-500">
             {i.invoice_number && (
               <>
                 <bdi>{t.number(i.invoice_number)}</bdi> ·{" "}
               </>
             )}
-            {!i.invoice_date && t.uploadedOn}
+            {!i.invoice_date && (i.email_from ? t.mailbox.arrivedOn : t.uploadedOn)}
             <span className="num">{formatDate(i.invoice_date ?? i.created_at)}</span>
           </div>
         </div>

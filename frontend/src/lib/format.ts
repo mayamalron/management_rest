@@ -14,6 +14,16 @@ export function formatDate(value: Date | string): string {
   return `${p.day}/${p.month}/${p.year}`;
 }
 
+const timeParts = new Intl.DateTimeFormat("en-GB", {
+  timeZone: TIMEZONE,
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+/** DD/MM/YYYY HH:MM in Israel time. */
+export const formatDateTime = (value: string): string =>
+  `${formatDate(value)} ${timeParts.format(new Date(value))}`;
+
 /**
  * Format an ILS amount. Money arrives from the API as a decimal string ("250.00");
  * we only format it here and never do arithmetic on it in the browser.

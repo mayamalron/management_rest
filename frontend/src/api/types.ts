@@ -178,7 +178,27 @@ export interface InvoiceListItem {
   invoice_date: string | null;
   total_amount: string | null;
   filename: string | null;
+  /** Who sent it, if it came by email. */
+  email_from: string | null;
   created_at: string;
+}
+
+/** An email to the invoice mailbox that needs a person: no invoice in it, or a bad file. */
+export interface InvoiceMail {
+  id: string;
+  sender: string;
+  subject: string;
+  sent_at: string;
+  invoice_count: number;
+  problems: { filename: string | null; code: string }[];
+}
+
+export interface InvoiceMailbox {
+  /** null when no mailbox is set up */
+  address: string | null;
+  checked_at: string | null;
+  error: string | null;
+  attention: InvoiceMail[];
 }
 
 /** After confirming: a wine to add to the menu, or a sold-out one that is back. */
