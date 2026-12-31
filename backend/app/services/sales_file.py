@@ -93,9 +93,16 @@ def _width(rows: list[tuple[int, list[str]]]) -> int:
 
 
 def suggest_mapping(header: list[str]) -> dict[str, int | None]:
+    return match_header(header, HEADER_WORDS)
+
+
+def match_header(
+    header: list[str], header_words: dict[str, tuple[str, ...]]
+) -> dict[str, int | None]:
+    """The column whose title has one of the words, for each field."""
     found: dict[str, int | None] = {}
     names = [h.casefold() for h in header]
-    for field, words in HEADER_WORDS.items():
+    for field, words in header_words.items():
         found[field] = next(
             (
                 i
@@ -108,7 +115,7 @@ def suggest_mapping(header: list[str]) -> dict[str, int | None]:
     return found
 
 
-def _date(text: str) -> datetime | None:
+def parse_date(text: str) -> datetime | None:
     """Day first, as in Israel; or ISO. Without a time it is taken as the evening."""
     m = re.match(r"(\d{4})-(\d{1,2})-(\d{1,2})(?!\d)", text)
     if m:
@@ -153,7 +160,7 @@ def read_rows(
         if mapping.date is None:
             sold_at = evening_of(sold_on)
         else:
-            sold_at = _date(cell(mapping.date))
+            sold_at = parse_date(cell(mapping.date))
             if sold_at is None or sold_at.date() > now.astimezone(ISRAEL_TZ).date():
                 problems.append((line, "bad_date"))
                 continue

@@ -59,6 +59,13 @@ class ServingUnit(StrEnum):
     glass = "glass"
 
 
+class PriceRounding(StrEnum):
+    nearest_1 = "nearest_1"
+    nearest_5 = "nearest_5"
+    nearest_10 = "nearest_10"
+    ending_9 = "ending_9"
+
+
 class SaleSource(StrEnum):
     manual = "manual"
     pos_import = "pos_import"

@@ -331,3 +331,104 @@ export interface StockMovement {
   moved_at: string;
   reference: string | null;
 }
+
+export type PriceRounding = "nearest_1" | "nearest_5" | "nearest_10" | "ending_9";
+export type PriceFlag = "low_margin" | "cost_up" | "above_market" | "below_market";
+
+export interface PricingSettings {
+  target_margin_percent: string;
+  competitor_gap_percent: number;
+  rounding: PriceRounding;
+}
+
+/** Prices include VAT; costs don't. */
+export interface UnitFigures {
+  price: string | null;
+  cost: string | null;
+  markup: string | null;
+  margin_percent: string | null;
+  cost_when_priced: string | null;
+  competitor_median: string | null;
+  competitor_count: number;
+  competitor_gap_percent: string | null;
+  flags: PriceFlag[];
+}
+
+export type WinePricing = {
+  wine_id: string;
+  unit_cost: string | null;
+  cost_date: string | null;
+} & Record<ServingUnit, UnitFigures>;
+
+export interface PricingOverview {
+  settings: PricingSettings;
+  vat_percent: string;
+  glasses_per_bottle: string;
+  wines: WinePricing[];
+}
+
+export interface PriceOption {
+  kind: "keep" | "target" | "middle" | "market";
+  price: string;
+  markup: string | null;
+  margin_percent: string | null;
+}
+
+export interface PriceSuggestion {
+  price: string;
+  explanation: string;
+  created_at: string;
+  outdated: boolean;
+}
+
+export type WinePricingDetails = {
+  figures: WinePricing;
+  costs: { id: string; unit_cost: string; cost_date: string; supplier: string | null }[];
+  ai_available: boolean;
+} & Record<ServingUnit, { options: PriceOption[]; suggestion: PriceSuggestion | null }>;
+
+export interface CompetitorPriceInput {
+  competitor_name: string;
+  wine_id: string | null;
+  /** The wine's name as the other restaurant writes it. */
+  wine_text: string | null;
+  price: string;
+  unit: ServingUnit;
+  /** YYYY-MM-DD */
+  observed_on: string;
+  source: string | null;
+}
+
+export type CompetitorPrice = CompetitorPriceInput & { id: string };
+
+export type CompetitorColumn = "competitor" | "wine" | "price" | "unit" | "date" | "source";
+export type CompetitorMapping = Record<CompetitorColumn, number | null>;
+
+export interface CompetitorFileColumns {
+  header: string[];
+  sample: string[][];
+  row_count: number;
+  mapping: CompetitorMapping;
+}
+
+export interface CompetitorItem {
+  key: string;
+  name: string;
+  count: number;
+  wine_id: string | null;
+  sure: boolean;
+}
+
+export interface CompetitorCheck {
+  items: CompetitorItem[];
+  row_count: number;
+  problems: { line: number; code: string }[];
+  problem_count: number;
+}
+
+export interface CompetitorImportOptions {
+  mapping: CompetitorMapping;
+  competitor_name: string | null;
+  observed_on: string | null;
+  choices?: Pick<CompetitorItem, "key" | "wine_id">[];
+}

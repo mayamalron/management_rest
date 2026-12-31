@@ -7,6 +7,7 @@ from app.models.enums import (
     LineAction,
     MovementType,
     PageFormat,
+    PriceRounding,
     Role,
     SaleSource,
     ServingUnit,
@@ -15,6 +16,7 @@ from app.models.enums import (
 from app.models.inventory import CompetitorPrice, PosItem, Sale, SaleBatch, StockMovement
 from app.models.invoice import Invoice, InvoiceLine
 from app.models.menu import GeneratedMenu, MenuSettings
+from app.models.pricing import PriceSuggestion, PricingSettings
 from app.models.restaurant import Restaurant, User
 from app.models.wine import MenuListing, MenuPriceHistory, Supplier, Wine, WineCost
 
@@ -33,6 +35,9 @@ __all__ = [
     "MovementType",
     "PageFormat",
     "PosItem",
+    "PriceRounding",
+    "PriceSuggestion",
+    "PricingSettings",
     "Restaurant",
     "Role",
     "Sale",

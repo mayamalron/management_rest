@@ -32,7 +32,7 @@ const MAIN_ITEMS: NavItem[] = [
 const MORE_ITEMS: NavItem[] = [
   { to: "/suppliers", label: he.nav.suppliers, icon: TruckIcon },
   { to: "/sales", label: he.nav.sales, icon: ChartIcon, editorsOnly: true },
-  { to: "/pricing", label: he.nav.pricing, icon: TagIcon },
+  { to: "/pricing", label: he.nav.pricing, icon: TagIcon, editorsOnly: true },
 ];
 const PHONE_TABS: NavItem[] = [...MAIN_ITEMS, { to: "/more", label: he.nav.more, icon: MoreIcon }];
 

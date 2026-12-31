@@ -12,14 +12,9 @@ import { COLOR_ORDER, type Wine } from "../api/types";
 import { FormActions, FormError, LoadState, SelectField, TextArea, TextField } from "../components/form";
 import { useToast } from "../components/toastContext";
 import { he } from "../i18n/he";
-import { formatDate, formatILS, israelDay } from "../lib/format";
+import { editablePrice, formatDate, formatILS, israelDay, isPrice } from "../lib/format";
 import { defaultSection, menuSections } from "../lib/wines";
 import { NotFoundPage } from "./PlaceholderPage";
-
-const PRICE = /^\d{1,7}(\.\d{1,2})?$/;
-const isPrice = (v: string) => PRICE.test(v) && Number(v) > 0;
-/** "210.00" -> "210" for editing; the value stays a string throughout. */
-const editable = (price: string | null | undefined) => price?.replace(/\.00$/, "") ?? "";
 
 export function WineFormPage() {
   const { id } = useParams();
@@ -52,8 +47,8 @@ function WineForm({ wine, wines }: { wine?: Wine; wines: Wine[] }) {
     onMenu: wine ? (listing?.is_active ?? false) : true,
     // null = follow the wine's color until the user types a section.
     section: (listing?.section ?? null) as string | null,
-    bottle: editable(listing?.bottle_price),
-    glass: editable(listing?.glass_price),
+    bottle: editablePrice(listing?.bottle_price),
+    glass: editablePrice(listing?.glass_price),
   });
   const [submitted, setSubmitted] = useState(false);
   const set =

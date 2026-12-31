@@ -10,7 +10,7 @@ from pydantic import BaseModel, ValidationError
 
 from app.ai import errors, prompts
 from app.ai.errors import AIError
-from app.ai.schemas import ExtractedInvoice, MatchResult
+from app.ai.schemas import ExtractedInvoice, MatchResult, PriceAdvice
 from app.core.config import get_settings
 
 log = logging.getLogger(__name__)
@@ -37,7 +37,13 @@ class InvoiceAI(Protocol):
         ...
 
 
-class ClaudeInvoiceAI:
+class PricingAI(Protocol):
+    def advise_price(self, facts: str) -> AIReply[PriceAdvice]:
+        """Choose one of the computed prices and explain why. Raises AIError."""
+        ...
+
+
+class ClaudeAI:
     def __init__(self, api_key: str, model: str) -> None:
         self.model = model
         self.client = anthropic.Anthropic(api_key=api_key, timeout=TIMEOUT_SECONDS, max_retries=1)
@@ -62,6 +68,10 @@ class ClaudeInvoiceAI:
         text = f"<wines>\n{numbered(wines)}\n</wines>\n<lines>\n{numbered(lines)}\n</lines>"
         content = [{"type": "text", "text": text}]
         return self._ask(prompts.MATCH_WINES, content, MatchResult, effort="medium")
+
+    def advise_price(self, facts: str) -> AIReply[PriceAdvice]:
+        content = [{"type": "text", "text": facts}]
+        return self._ask(prompts.ADVISE_PRICE, content, PriceAdvice, effort="medium")
 
     def _ask(self, system: str, content: list, output: type[T], *, effort: str) -> AIReply[T]:
         try:
@@ -99,7 +109,16 @@ class ClaudeInvoiceAI:
         return AIReply(result, raw)
 
 
+def _claude() -> ClaudeAI | None:
+    s = get_settings()
+    return ClaudeAI(s.anthropic_api_key, s.anthropic_model) if s.anthropic_api_key else None
+
+
 def get_invoice_ai() -> InvoiceAI | None:
     """FastAPI dependency. None when no API key is set."""
-    s = get_settings()
-    return ClaudeInvoiceAI(s.anthropic_api_key, s.anthropic_model) if s.anthropic_api_key else None
+    return _claude()
+
+
+def get_pricing_ai() -> PricingAI | None:
+    """FastAPI dependency. None when no API key is set."""
+    return _claude()

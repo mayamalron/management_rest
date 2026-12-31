@@ -142,7 +142,7 @@ def delete_batch(
 # --- Import. The browser sends the file with each step, so nothing half-done is stored. ------
 
 
-def _read(file: UploadFile) -> tuple[bytes, Table]:
+def read_upload(file: UploadFile) -> tuple[bytes, Table]:
     data = file.file.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
         raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, detail="sales_file_too_large")
@@ -176,7 +176,7 @@ def import_columns(
     file: UploadFile, db: Session = Depends(get_db), _user: User = Depends(menu_editor)
 ) -> FileColumns:
     """Step 1: what is in the file, and which column is probably which."""
-    data, table = _read(file)
+    data, table = read_upload(file)
     if _imported_before(db, data):
         raise HTTPException(status.HTTP_409_CONFLICT, detail="sales_file_exists")
     earlier = db.scalars(
@@ -203,7 +203,7 @@ def import_check(
     _user: User = Depends(menu_editor),
 ) -> ImportCheck:
     """Step 2: the items to match with wines, and rows that can't be read. Stores nothing."""
-    _, table = _read(file)
+    _, table = read_upload(file)
     rows, problems = _rows(table, options)
     times = [r.sold_at for r in rows]
     first = min(times).astimezone(ISRAEL_TZ).date() if times else None
@@ -235,7 +235,7 @@ def import_sales(
     user: User = Depends(menu_editor),
 ) -> BatchOut:
     """Step 3: record the sales of the items matched with a wine."""
-    data, table = _read(file)
+    data, table = read_upload(file)
     rows, _ = _rows(table, options)
     # One import at a time per restaurant, so a double click can't record a file twice.
     db.execute(select(Restaurant.id).where(Restaurant.id == user.restaurant_id).with_for_update())

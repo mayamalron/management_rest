@@ -1,14 +1,16 @@
 import { Navigate, Route, Routes } from "react-router";
 import { AppLayout, MorePage } from "./components/AppLayout";
 import { RequireAuth } from "./components/RequireAuth";
-import { he } from "./i18n/he";
+import { CompetitorImportPage } from "./pages/CompetitorImportPage";
+import { CompetitorsPage } from "./pages/CompetitorsPage";
 import { InvoicePage } from "./pages/InvoicePage";
 import { InvoicesPage } from "./pages/InvoicesPage";
 import { LoginPage } from "./pages/LoginPage";
 import { MenuOrderPage } from "./pages/MenuOrderPage";
 import { MenuPage } from "./pages/MenuPage";
 import { MenuWinesPage } from "./pages/MenuWinesPage";
-import { NotFoundPage, PlaceholderPage } from "./pages/PlaceholderPage";
+import { NotFoundPage } from "./pages/PlaceholderPage";
+import { PricingPage } from "./pages/PricingPage";
 import { SalesEntryPage } from "./pages/SalesEntryPage";
 import { SalesImportPage } from "./pages/SalesImportPage";
 import { SalesPage } from "./pages/SalesPage";
@@ -16,6 +18,7 @@ import { StockCountPage } from "./pages/StockCountPage";
 import { StockPage } from "./pages/StockPage";
 import { SupplierFormPage, SuppliersPage } from "./pages/SuppliersPage";
 import { WineFormPage } from "./pages/WineFormPage";
+import { WinePricingPage } from "./pages/WinePricingPage";
 import { WinesPage } from "./pages/WinesPage";
 
 export function App() {
@@ -49,7 +52,10 @@ export function App() {
         <Route path="/sales" element={<SalesPage />} />
         <Route path="/sales/new" element={<SalesEntryPage />} />
         <Route path="/sales/import" element={<SalesImportPage />} />
-        <Route path="/pricing" element={<PlaceholderPage title={he.nav.pricing} phase={6} />} />
+        <Route path="/pricing" element={<PricingPage />} />
+        <Route path="/pricing/competitors" element={<CompetitorsPage />} />
+        <Route path="/pricing/competitors/import" element={<CompetitorImportPage />} />
+        <Route path="/pricing/:id" element={<WinePricingPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

@@ -36,3 +36,10 @@ export function israelDay(value: Date | string = new Date(), daysAgo = 0): strin
 export function formatQuantity(quantity: string): string {
   return quantity.includes(".") ? quantity.replace(/\.?0+$/, "") : quantity;
 }
+
+const PRICE = /^\d{1,7}(\.\d{1,2})?$/;
+/** A price as a person types it: above zero, up to two decimals. */
+export const isPrice = (v: string) => PRICE.test(v.trim()) && Number(v) > 0;
+
+/** "210.00" -> "210" for editing; the value stays a string throughout. */
+export const editablePrice = (price: string | null | undefined) => price?.replace(/\.00$/, "") ?? "";

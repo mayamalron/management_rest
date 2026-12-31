@@ -3,6 +3,7 @@
 import re
 import uuid
 from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import datetime, time, timedelta
 from decimal import Decimal
 
@@ -38,22 +39,39 @@ def item_key(name: str) -> str:
     return normalize(name)[:300] or name[:300]
 
 
-def _suggest(key: str, wines: Sequence[tuple[Wine, str, str]]) -> tuple[Wine, float] | None:
-    text = " ".join(UNIT_WORDS.sub(" ", key).split())
-    if not text or SUMMARY.match(key):
-        return None
-    scores = sorted(
-        (
-            (max(fuzz.token_sort_ratio(text, full), fuzz.token_sort_ratio(text, name)) / 100, i)
-            for i, (_, full, name) in enumerate(wines)
-        ),
-        reverse=True,
-    )
-    if not scores or scores[0][0] < MAYBE:
-        return None
-    if len(scores) > 1 and scores[0][0] - scores[1][0] < CLEAR_LEAD:
-        return None
-    return wines[scores[0][1]][0], scores[0][0]
+@dataclass(frozen=True)
+class NameMatch:
+    wine: Wine
+    sure: bool
+
+
+class WineNames:
+    """Finds the current wine that a free-text name is about, by similarity."""
+
+    def __init__(self, db: Session) -> None:
+        self.wines = list(db.scalars(select(Wine).where(Wine.archived_at.is_(None))))
+        self.names = [
+            (normalize(f"{w.producer} {w.name} {w.vintage or ''}"), normalize(w.name))
+            for w in self.wines
+        ]
+
+    def find(self, key: str) -> NameMatch | None:
+        text = " ".join(UNIT_WORDS.sub(" ", key).split())
+        if not text or SUMMARY.match(key):
+            return None
+        scores = sorted(
+            (
+                (max(fuzz.token_sort_ratio(text, n) for n in names) / 100, i)
+                for i, names in enumerate(self.names)
+            ),
+            reverse=True,
+        )
+        if not scores or scores[0][0] < MAYBE:
+            return None
+        if len(scores) > 1 and scores[0][0] - scores[1][0] < CLEAR_LEAD:
+            return None
+        score, i = scores[0]
+        return NameMatch(self.wines[i], score >= SURE)
 
 
 def match_items(db: Session, rows: Sequence[SaleRow]) -> list[ImportItem]:
@@ -62,18 +80,14 @@ def match_items(db: Session, rows: Sequence[SaleRow]) -> list[ImportItem]:
     for row in rows:
         groups.setdefault(item_key(row.item), []).append(row)
     known = {p.key: p for p in db.scalars(select(PosItem))}
-    current = list(db.scalars(select(Wine).where(Wine.archived_at.is_(None))))
-    ids = {w.id for w in current}
-    wines = [
-        (w, normalize(f"{w.producer} {w.name} {w.vintage or ''}"), normalize(w.name))
-        for w in current
-    ]
+    names = WineNames(db)
+    ids = {w.id for w in names.wines}
     items = []
     for key, group in groups.items():
         before = known.get(key)
         if before and before.wine_id is not None and before.wine_id not in ids:
             before = None  # the wine was archived
-        found = None if before else _suggest(key, wines)
+        found = None if before else names.find(key)
         totals = [r.total for r in group if r.total is not None]
         guess = ServingUnit.glass if GLASS.search(key) else ServingUnit.bottle
         items.append(
@@ -82,10 +96,10 @@ def match_items(db: Session, rows: Sequence[SaleRow]) -> list[ImportItem]:
                 name=group[0].item,
                 quantity=sum((r.quantity for r in group), ZERO),
                 total=sum(totals, ZERO) if totals else None,
-                wine_id=before.wine_id if before else found[0].id if found else None,
+                wine_id=before.wine_id if before else found.wine.id if found else None,
                 unit=before.unit if before else guess,
                 remembered=before is not None,
-                sure=before is not None or bool(found and found[1] >= SURE),
+                sure=before is not None or bool(found and found.sure),
             )
         )
     return items

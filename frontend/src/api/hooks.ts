@@ -1,6 +1,11 @@
 import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, api } from "./client";
 import type {
+  CompetitorCheck,
+  CompetitorFileColumns,
+  CompetitorImportOptions,
+  CompetitorPrice,
+  CompetitorPriceInput,
   Dashboard,
   FileColumns,
   GeneratedMenu,
@@ -14,14 +19,18 @@ import type {
   MenuSection,
   MenuSettings,
   PricePoint,
+  PricingOverview,
+  PricingSettings,
   SaleBatch,
   SalesInput,
+  ServingUnit,
   StockLevel,
   StockMovement,
   Supplier,
   SupplierInput,
   Wine,
   WineInput,
+  WinePricingDetails,
 } from "./types";
 
 export const queryKeys = {
@@ -34,6 +43,9 @@ export const queryKeys = {
   invoices: ["invoices"] as const,
   sales: ["sales"] as const,
   stock: ["sales", "stock"] as const,
+  pricing: ["pricing"] as const,
+  winePricing: (wineId: string) => ["pricing", wineId] as const,
+  competitors: ["pricing", "competitors"] as const,
   invoice: (id: string) => ["invoices", id] as const,
 };
 
@@ -400,7 +412,7 @@ export const useRecordBreakage = () =>
     api<void>("/stock/breakage", post(body)),
   );
 
-function salesForm(file: File, options?: ImportOptions): RequestInit {
+function importForm(file: File, options?: ImportOptions | CompetitorImportOptions): RequestInit {
   const body = new FormData();
   body.append("file", file);
   if (options) body.append("options", JSON.stringify(options));
@@ -409,7 +421,7 @@ function salesForm(file: File, options?: ImportOptions): RequestInit {
 
 /** The import sends the file with every step; the server keeps nothing until the last one. */
 export const useImportColumns = () =>
-  useMutation({ mutationFn: (file: File) => api<FileColumns>("/sales/import/columns", salesForm(file)) });
+  useMutation({ mutationFn: (file: File) => api<FileColumns>("/sales/import/columns", importForm(file)) });
 
 interface ImportStep {
   file: File;
@@ -419,10 +431,116 @@ interface ImportStep {
 export const useImportCheck = () =>
   useMutation({
     mutationFn: ({ file, options }: ImportStep) =>
-      api<ImportCheck>("/sales/import/check", salesForm(file, options)),
+      api<ImportCheck>("/sales/import/check", importForm(file, options)),
   });
 
 export const useImportSales = () =>
   useSalesMutation(({ file, options }: ImportStep) =>
-    api<SaleBatch>("/sales/import", salesForm(file, options)),
+    api<SaleBatch>("/sales/import", importForm(file, options)),
+  );
+
+// Prices, costs and other restaurants' prices all change the same figures, so always refetch.
+export function usePricing() {
+  return useQuery({
+    queryKey: queryKeys.pricing,
+    queryFn: () => api<PricingOverview>("/pricing"),
+    staleTime: 0,
+  });
+}
+
+export function useWinePricing(wineId: string) {
+  return useQuery({
+    queryKey: queryKeys.winePricing(wineId),
+    queryFn: () => api<WinePricingDetails>(`/pricing/wines/${wineId}`),
+    staleTime: 0,
+  });
+}
+
+function usePricingMutation<In, Out>(send: (input: In) => Promise<Out>) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: send,
+    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.pricing }),
+  });
+}
+
+export const useSavePricingSettings = () =>
+  usePricingMutation((body: PricingSettings) =>
+    api<PricingSettings>("/pricing/settings", { method: "PUT", body: JSON.stringify(body) }),
+  );
+
+export function useAddCost() {
+  const qc = useQueryClient();
+  return usePricingMutation(async ({ wineId, cost }: { wineId: string; cost: string }) => {
+    const result = await api<WinePricingDetails>(
+      `/pricing/wines/${wineId}/costs`,
+      post({ unit_cost: cost }),
+    );
+    void qc.invalidateQueries({ queryKey: queryKeys.sales }); // the stock's value
+    return result;
+  });
+}
+
+/** The AI's advice. It is only shown: applying a price is a separate step. */
+export const useSuggestPrice = (wineId: string) =>
+  usePricingMutation((unit: ServingUnit) =>
+    api<WinePricingDetails>(`/pricing/wines/${wineId}/suggest`, post({ unit })),
+  );
+
+export function useSetPrice(wineId: string) {
+  const qc = useQueryClient();
+  return usePricingMutation(async (listing: NonNullable<WineInput["listing"]>) => {
+    const wine = await api<Wine>(`/wines/${wineId}/listing`, {
+      method: "PUT",
+      body: JSON.stringify(listing),
+    });
+    void qc.invalidateQueries({ queryKey: queryKeys.menu });
+    await qc.invalidateQueries({ queryKey: queryKeys.wines });
+    return wine;
+  });
+}
+
+export function useCompetitorPrices() {
+  return useQuery({
+    queryKey: queryKeys.competitors,
+    queryFn: () => api<CompetitorPrice[]>("/competitor-prices"),
+    staleTime: 0,
+  });
+}
+
+/** With an id it changes that price, without one it adds a price. */
+export const useSaveCompetitorPrice = () =>
+  usePricingMutation(({ id, ...body }: CompetitorPriceInput & { id?: string }) =>
+    api<CompetitorPrice>(id ? `/competitor-prices/${id}` : "/competitor-prices", {
+      method: id ? "PUT" : "POST",
+      body: JSON.stringify(body),
+    }),
+  );
+
+export const useDeleteCompetitorPrice = () =>
+  usePricingMutation((id: string) => api<void>(`/competitor-prices/${id}`, { method: "DELETE" }));
+
+export const useCompetitorColumns = () =>
+  useMutation({
+    mutationFn: (file: File) =>
+      api<CompetitorFileColumns>("/competitor-prices/import/columns", importForm(file)),
+  });
+
+interface CompetitorStep {
+  file: File;
+  options: CompetitorImportOptions;
+}
+
+export const useCompetitorCheck = () =>
+  useMutation({
+    mutationFn: ({ file, options }: CompetitorStep) =>
+      api<CompetitorCheck>("/competitor-prices/import/check", importForm(file, options)),
+  });
+
+export const useImportCompetitors = () =>
+  usePricingMutation(({ file, options }: CompetitorStep) =>
+    api<{ added: number; already_there: number }>(
+      "/competitor-prices/import",
+      importForm(file, options),
+    ),
   );

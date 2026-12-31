@@ -1,4 +1,4 @@
-import { type ChangeEvent, useState } from "react";
+import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
 import { errorText } from "../api/client";
 import { useCanEdit, useImportCheck, useImportColumns, useImportSales, useWines } from "../api/hooks";
@@ -7,12 +7,12 @@ import type {
   FileColumns,
   ImportCheck,
   ImportItem,
-  SalesColumn,
   ServingUnit,
   Wine,
 } from "../api/types";
 import { linkButton, primaryButton, secondaryButton } from "../components/buttons";
-import { FormError, LoadState, SelectField, TextField } from "../components/form";
+import { FormError, LoadState, TextField } from "../components/form";
+import { ColumnSelects, FileChooser, RowProblems, SampleTable } from "../components/importParts";
 import { Segmented } from "../components/Segmented";
 import { useToast } from "../components/toastContext";
 import { WinePicker } from "../components/WinePicker";
@@ -20,7 +20,6 @@ import { he } from "../i18n/he";
 import { formatDate, formatILS, formatQuantity, israelDay } from "../lib/format";
 
 const t = he.sales;
-const COLUMNS: SalesColumn[] = ["item", "quantity", "date", "unit_price", "total"];
 
 export function SalesImportPage() {
   const canEdit = useCanEdit();
@@ -38,10 +37,7 @@ function SalesImport({ wines }: { wines: Wine[] }) {
   const [soldOn, setSoldOn] = useState(() => israelDay(new Date(), 1));
   const check = useImportCheck();
 
-  function onFile(e: ChangeEvent<HTMLInputElement>) {
-    const chosen = e.target.files?.[0];
-    e.target.value = "";
-    if (!chosen) return;
+  function onFile(chosen: File) {
     setFile(chosen);
     setMapping(null);
     check.reset();
@@ -60,13 +56,7 @@ function SalesImport({ wines }: { wines: Wine[] }) {
       {!check.data && (
         <div>
           <p className="mb-3 text-sm text-stone-500">{t.importHint}</p>
-          <div className="flex flex-wrap items-center gap-3">
-            <label className={`${mapping ? secondaryButton : primaryButton} cursor-pointer focus-within:ring-2 focus-within:ring-brand-600 focus-within:ring-offset-2`}>
-              {readColumns.isPending ? t.readingFile : t.chooseFile}
-              <input type="file" accept=".csv,.txt,.tsv,text/csv,text/plain" onChange={onFile} disabled={readColumns.isPending} className="sr-only" />
-            </label>
-            {file && <bdi className="text-stone-600">{file.name}</bdi>}
-          </div>
+          <FileChooser file={file} reading={readColumns.isPending} chosen={mapping !== null} onFile={onFile} />
         </div>
       )}
       {readColumns.error && <FormError>{errorText(readColumns.error)}</FormError>}
@@ -115,50 +105,15 @@ function Columns({
     <section className="space-y-4">
       <h2 className="text-lg font-bold text-brand-800">{t.columnsTitle}</h2>
       {remembered && <p className="text-sm text-stone-500">{t.remembered}</p>}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-        {COLUMNS.map((c) => (
-          <SelectField
-            key={c}
-            label={t.columns[c]}
-            value={mapping[c]?.toString() ?? ""}
-            onChange={(v) => onMapping({ ...mapping, [c]: v === "" ? null : Number(v) })}
-            options={[
-              { value: "", label: c === "item" || c === "quantity" ? t.chooseColumn : t.noColumn },
-              ...header.map((name, i) => ({ value: String(i), label: name || `${i + 1}` })),
-            ]}
-          />
-        ))}
+      <ColumnSelects columns={t.columns} required={["item", "quantity"]} header={header} mapping={mapping} onMapping={onMapping}>
         {noDate && (
           <TextField label={t.fileDate} type="date" value={soldOn} max={israelDay()} onChange={onSoldOn} error={badDate ? t.invalidDate : undefined} />
         )}
-      </div>
+      </ColumnSelects>
       {mapping.unit_price == null && mapping.total == null && (
         <p className="text-sm text-stone-500">{t.noPriceHint}</p>
       )}
-      <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
-        <table className="w-full text-sm">
-          <thead className="bg-stone-50">
-            <tr>
-              {header.map((name, i) => (
-                <th key={i} className="px-3 py-2 text-start font-medium whitespace-nowrap">
-                  {name}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {sample.map((row, i) => (
-              <tr key={i} className="border-t border-stone-100">
-                {header.map((_, j) => (
-                  <td key={j} className="px-3 py-2 whitespace-nowrap">
-                    <bdi>{row[j]}</bdi>
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <SampleTable header={header} sample={sample} />
       {error ? <FormError>{errorText(error)}</FormError> : null}
       <button type="button" className={primaryButton} disabled={!ready || pending} onClick={onNext}>
         {pending ? t.checking : t.next}
@@ -245,17 +200,7 @@ function Items({
         <div className="space-y-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           {check.already_imported > 0 && <p>{t.alreadyImported}</p>}
           {check.problem_count > 0 && (
-            <div>
-              {t.problems(check.problem_count)}
-              <ul className="list-inside list-disc">
-                {check.problems.map((p) => (
-                  <li key={p.line}>
-                    {t.problemLine(p.line)}: {t.problemCodes[p.code] ?? p.code}
-                  </li>
-                ))}
-                {check.problem_count > check.problems.length && <li>…</li>}
-              </ul>
-            </div>
+            <RowProblems problems={check.problems} count={check.problem_count} />
           )}
         </div>
       )}
