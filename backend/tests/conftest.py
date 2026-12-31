@@ -25,6 +25,7 @@ from sqlalchemy.orm import Session  # noqa: E402
 from alembic import command  # noqa: E402
 from app.api.deps import current_user  # noqa: E402
 from app.core import db as db_module  # noqa: E402
+from app.core.login_limit import LoginLimit, get_login_limit  # noqa: E402
 from app.core.security import CSRF_COOKIE, CSRF_HEADER, hash_password  # noqa: E402
 from app.core.storage import LocalStorage, get_storage  # noqa: E402
 from app.main import create_app  # noqa: E402
@@ -116,6 +117,8 @@ def app(connection, monkeypatch, tmp_path):
 
     application.dependency_overrides[db_module.get_db] = override_get_db
     application.dependency_overrides[get_storage] = lambda: LocalStorage(tmp_path)
+    limit = LoginLimit()
+    application.dependency_overrides[get_login_limit] = lambda: limit
     monkeypatch.setattr("app.main.SessionLocal", lambda: _session(connection))
     return application
 

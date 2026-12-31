@@ -1,10 +1,11 @@
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.api.deps import current_user
 from app.core.config import get_settings
 from app.core.db import get_db
+from app.core.login_limit import LoginLimit, get_login_limit
 from app.core.security import (
     ACCESS_COOKIE,
     CSRF_COOKIE,
@@ -42,12 +43,27 @@ def _set_auth_cookies(response: Response, token: str) -> None:
 
 
 @router.post("/login", response_model=UserOut)
-def login(body: LoginRequest, response: Response, db: Session = Depends(get_db)) -> User:
+def login(
+    body: LoginRequest,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+    limit: LoginLimit = Depends(get_login_limit),
+) -> User:
+    address, email = request.client.host if request.client else "", body.email.lower()
+    if wait := limit.wait_seconds(address, email):
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="too_many_attempts",
+            headers={"Retry-After": str(wait)},
+        )
     # Unscoped lookup: we don't know the restaurant until we know the user.
-    user = db.scalar(select(User).where(func.lower(User.email) == body.email.lower()))
+    user = db.scalar(select(User).where(func.lower(User.email) == email))
     ok = verify_password(body.password, user.password_hash if user else None)
     if not user or not ok or not user.is_active:
+        limit.failed(address, email)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="invalid_credentials")
+    limit.succeeded(address, email)
     _set_auth_cookies(response, create_access_token(user.id, user.restaurant_id, user.role.value))
     return user
 

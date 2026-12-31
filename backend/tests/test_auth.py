@@ -3,8 +3,10 @@ from datetime import timedelta
 import jwt
 
 from app.core.config import get_settings
+from app.core.login_limit import LoginLimit
 from app.core.security import ACCESS_COOKIE, CSRF_HEADER
 from app.core.timeutil import utcnow
+from app.set_password import change_user
 from tests.conftest import csrf_headers, login
 
 
@@ -126,3 +128,40 @@ def test_owner_only_endpoint(client, make_tenant):
     r = client.get("/api/users")
     assert r.status_code == 200
     assert {u["email"] for u in r.json()} == {t.owner.email, t.sommelier.email, t.staff.email}
+
+
+def test_repeated_failures_are_blocked(client, make_tenant):
+    t = make_tenant("a")
+    for _ in range(9):
+        assert login(client, t.owner.email, "wrong").status_code == 401
+    assert login(client, t.owner.email).status_code == 200  # starts the count again
+    for _ in range(10):
+        assert login(client, t.owner.email.upper(), "wrong").status_code == 401
+    r = login(client, t.owner.email)  # even the right password has to wait
+    assert (r.status_code, r.json()["detail"]) == (429, "too_many_attempts")
+    assert 0 < int(r.headers["retry-after"]) <= 15 * 60 + 1
+    assert login(client, t.sommelier.email).status_code == 200
+
+
+def test_login_limit_ends_and_covers_many_emails():
+    now = [0.0]
+    limit = LoginLimit(clock=lambda: now[0])
+    for i in range(50):
+        limit.failed("1.1.1.1", f"{i}@example.com")
+    assert limit.wait_seconds("1.1.1.1", "new@example.com") > 0
+    assert limit.wait_seconds("2.2.2.2", "new@example.com") == 0
+    now[0] = 15 * 60
+    assert limit.wait_seconds("1.1.1.1", "new@example.com") == 0
+    limit.failed("2.2.2.2", "a@example.com")
+    assert len(limit.failures) == 2  # the old ones are gone
+
+
+def test_set_password(client, db, make_tenant):
+    t = make_tenant("a")
+    old = t.owner.email
+    assert "at least" in change_user(db, old, "short")
+    assert "no user" in change_user(db, "nobody@example.com", "long enough password")
+    assert "in use" in change_user(db, old, "long enough password", t.staff.email)
+    assert change_user(db, old, "long enough password", "me@restaurant.com") is None
+    assert login(client, old).status_code == 401
+    assert login(client, "me@restaurant.com", "long enough password").status_code == 200

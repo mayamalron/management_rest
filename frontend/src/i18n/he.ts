@@ -18,6 +18,7 @@ export const he = {
     submit: "כניסה",
     submitting: "נכנס…",
     invalid: "האימייל או הסיסמה שגויים",
+    tooMany: "יותר מדי ניסיונות כניסה. נסו שוב בעוד רבע שעה.",
     genericError: "משהו השתבש. נסו שוב.",
     logout: "יציאה",
   },
