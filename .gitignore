@@ -32,6 +32,9 @@ generated/
 backend/storage/
 *.generated.pdf
 
+# --- Backups (real data) ---
+backups/
+
 # --- Real data (never commit unless explicitly approved) ---
 data/private/
 

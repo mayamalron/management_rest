@@ -24,7 +24,9 @@ export function LoginPage() {
   const error = login.error
     ? login.error instanceof ApiError && login.error.status === 401
       ? he.auth.invalid
-      : he.auth.genericError
+      : login.error instanceof ApiError && login.error.status === 429
+        ? he.auth.tooMany
+        : he.auth.genericError
     : null;
 
   return (
