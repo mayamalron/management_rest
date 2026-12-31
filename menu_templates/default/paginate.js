@@ -29,8 +29,11 @@
   sheets.append(probe);
   while (!probe.firstChild.clientHeight) await new Promise((r) => setTimeout(r, 50));
 
-  /** Fill pages. "whole" keeps short sections together, "groups" keeps countries together. */
-  function layout(policy) {
+  /**
+   * Fill pages. "whole" keeps short sections together, "groups" keeps countries together.
+   * "fill" is how much of each page may be used.
+   */
+  function layout(policy, fill = 1) {
     sheets.replaceChildren();
     const pages = [];
     let body;
@@ -40,7 +43,10 @@
       sheets.append(page);
       body = page.firstChild;
     };
-    const fits = () => body.scrollHeight <= body.clientHeight + 1;
+    const fits = () => {
+      const last = body.lastElementChild;
+      return last.offsetTop + last.offsetHeight <= body.clientHeight * fill + 1;
+    };
     const add = (els) => {
       body.append(...els);
       if (fits()) return true;
@@ -87,34 +93,86 @@
     return pages;
   }
 
-  const total = (n) => (folded ? Math.ceil((n + 1) / 4) * 4 : n + 1); // with the cover
-  const setFit = (fit) => root.style.setProperty("--fit", fit);
-
-  /** The nicest layout with the fewest pages at this text size. */
-  function best(fit) {
-    setFit(fit);
-    const options = ["whole", "groups", "rows"].map((policy) => ({ policy, fit, n: layout(policy).length }));
-    const cost = Math.min(...options.map((o) => total(o.n)));
-    return { ...options.find((o) => total(o.n) === cost), cost };
+  /** Move the second half of the longest page to a page of its own. False if nothing can move. */
+  function splitLongest(pages) {
+    const size = (p) => p.firstChild.childElementCount;
+    const longest = pages.reduce((a, b) => (size(b) > size(a) ? b : a));
+    const items = [...longest.firstChild.children];
+    const isRow = (e) => e?.classList.contains("row");
+    // Before a heading if possible, else between two wines. Never between a heading and its wine.
+    const cuts = items.map((_, i) => i).filter((i) => i > 0 && isRow(items[i - 1]));
+    const headings = cuts.filter((i) => !isRow(items[i]));
+    const middle = (from) =>
+      from.reduce((a, b) => (Math.abs(b - items.length / 2) < Math.abs(a - items.length / 2) ? b : a));
+    if (!cuts.length) return false;
+    const page = newPage();
+    page.firstChild.append(...items.slice(middle(headings.length ? headings : cuts)));
+    pages.splice(pages.indexOf(longest) + 1, 0, page);
+    return true;
   }
 
+  const POLICIES = ["whole", "groups", "rows"];
+  const set = (fit, lead) => {
+    root.style.setProperty("--fit", fit);
+    root.style.setProperty("--lead", lead);
+  };
+  /** Pages including the cover. A folded booklet always has a multiple of 4. */
+  const total = (n) => (folded ? Math.ceil((n + 1) / 4) * 4 : n + 1);
+
   // Shrink the text by up to 10%, but only if that saves pages.
-  let choice = best(1);
-  for (const fit of [0.98, 0.96, 0.94, 0.92, 0.9]) {
-    if (choice.cost <= (folded ? 4 : 2)) break;
-    const smaller = best(fit);
-    if (smaller.cost < choice.cost) {
-      choice = smaller;
+  let fit = 1;
+  const pagesAt = (f) => {
+    set(f, 1);
+    return Math.min(...POLICIES.map((p) => total(layout(p).length)));
+  };
+  let count = pagesAt(1);
+  for (const smaller of [0.98, 0.96, 0.94, 0.92, 0.9]) {
+    if (count <= (folded ? 4 : 2)) break;
+    const n = pagesAt(smaller);
+    if (n < count) {
+      count = n;
+      fit = smaller;
       break;
     }
   }
-  setFit(choice.fit);
-  const content = layout(choice.policy);
+
+  // A little smaller still, if that keeps countries and short sections in one piece.
+  const inOnePiece = (f) => {
+    set(f, 1);
+    return POLICIES.slice(0, 2).some((p) => layout(p).length <= count - 1);
+  };
+  fit = [fit, fit - 0.02, fit - 0.04].find((f) => f >= 0.9 && inOnePiece(f)) ?? fit;
+
+  // Then open up the lines as far as the pages allow, so the text fills them.
+  const room = count - 1;
+  const widest = (policy) => {
+    for (let lead = folded ? 2 : 1.45; lead > 1; lead -= 0.05) {
+      set(fit, lead);
+      if (layout(policy).length <= room) return lead;
+    }
+    set(fit, 1);
+    return layout(policy).length <= room ? 1 : 0;
+  };
+  const leads = POLICIES.map(widest);
+  // Keep sections or countries together unless that costs much of the space between lines.
+  const pick = leads.findIndex((l) => l > 0 && l >= Math.max(...leads) * 0.9);
+  const policy = POLICIES[pick];
+  set(fit, leads[pick]);
+  // Still too short for a booklet: end the pages earlier rather than leave some of them empty.
+  let fill = 1;
+  let filled = layout(policy).length;
+  for (let f = 0.95; folded && filled < room && f > 0.05; f -= 0.05) {
+    const n = layout(policy, f).length;
+    if (n > room) break;
+    if (n > filled) [fill, filled] = [f, n];
+  }
+  const content = layout(policy, fill); // last, because every layout moves the same rows
+  while (content.length < room && splitLongest(content));
 
   const cover = newPage();
   cover.firstChild.replaceWith(document.getElementById("cover").content.cloneNode(true));
   const pages = [cover, ...content];
-  while (pages.length < choice.cost) pages.push(newPage());
+  while (pages.length < count) pages.push(newPage());
 
   // Fold order, right to left: outside of a sheet is [last, first], inside is [second, one before last].
   let order = pages.map((p) => [p]);
@@ -134,7 +192,7 @@
     }),
   );
 
-  const result = { pages: pages.length, blank: pages.length - content.length - 1, fit: choice.fit };
+  const result = { pages: pages.length, blank: pages.length - content.length - 1, fit: Number(fit.toFixed(2)) };
   window.menuResult = result;
 
   if (window.parent !== window) {

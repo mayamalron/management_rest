@@ -59,6 +59,11 @@ export function MenuPage() {
                 {he.menu.open}
               </a>
             )}
+            {canEdit && (
+              <Link to="/menu/wines" className={secondaryButton}>
+                {he.menu.chooseWines}
+              </Link>
+            )}
             {canEdit && hasWines && (
               <Link to="/menu/order" className={secondaryButton}>
                 {he.menu.arrange}

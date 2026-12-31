@@ -128,6 +128,12 @@ class CountLine(BaseModel):
     bottles: Bottles
 
 
+class StockOut(BaseModel):
+    wine_id: uuid.UUID
+    bottles: Decimal
+    counted_on: date | None
+
+
 class CountIn(BaseModel):
     lines: Annotated[list[CountLine], Field(min_length=1, max_length=2000)]
 

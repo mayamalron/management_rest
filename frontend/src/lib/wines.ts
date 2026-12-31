@@ -1,5 +1,6 @@
 import { COLOR_ORDER, type Listing, type Wine, type WineColor } from "../api/types";
 import { he } from "../i18n/he";
+import { countryGroups } from "./menuOrder";
 
 export type ListedWine = Wine & { listing: Listing };
 
@@ -38,4 +39,35 @@ export function menuSections(wines: Wine[]): string[] {
 /** The menu section already used for this color, so new wines join the existing one. */
 export function defaultSection(wines: Wine[], color: WineColor): string {
   return onMenu(wines).find((w) => w.color === color)?.listing.section ?? he.colors[color];
+}
+
+export interface ColorGroup {
+  color: WineColor;
+  countries: { country: string | null; wines: Wine[] }[];
+}
+
+/** "שינו, עמק הלואר" is in the Loire: the last part is the wider region. */
+const widerRegion = (w: Wine) => w.region?.split(",").at(-1)?.trim() || null;
+
+/** Wines of one region next to each other; regions in order of appearance, unknown last. */
+function byRegion(wines: Wine[]): Wine[] {
+  const regions = [...new Set(wines.map(widerRegion))].filter((r) => r !== null);
+  return [...regions, null].flatMap((r) => wines.filter((w) => widerRegion(w) === r));
+}
+
+/**
+ * By color, then country, then region. Countries and regions keep the order of the list, which
+ * is the menu order. Wines without a country come last.
+ */
+export function colorGroups(wines: Wine[]): ColorGroup[] {
+  return COLOR_ORDER.map((color) => {
+    const groups = countryGroups(wines.filter((w) => w.color === color));
+    return {
+      color,
+      countries: [
+        ...groups.filter((g) => g.country !== null),
+        ...groups.filter((g) => g.country === null),
+      ].map((g) => ({ ...g, wines: byRegion(g.wines) })),
+    };
+  }).filter((g) => g.countries.length > 0);
 }

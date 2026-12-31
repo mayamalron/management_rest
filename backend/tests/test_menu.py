@@ -160,12 +160,19 @@ def test_booklet_is_in_fold_order_and_prints_every_wine_once():
 
 
 def test_long_booklet_grows_by_four_pages_and_repeats_the_country():
-    reader = _render(PageFormat.booklet_a4, 120)
+    reader = _render(PageFormat.booklet_a4, 200)
     assert _mm(reader.pages[0]) == (297, 210) and len(reader.pages) == 4
     assert sorted(w for p in reader.pages for w in _wines_on(p)) == [
-        f"wine{i:03}" for i in range(120)
+        f"wine{i:03}" for i in range(200)
     ]
     assert sum(p.extract_text().count("Land0") for p in reader.pages) >= 4
+
+
+@pytest.mark.parametrize("wines", [8, 40, 110, 160])
+def test_booklet_has_no_empty_pages(wines):
+    pages = _render(PageFormat.booklet_a5, wines, sections=4).pages
+    assert len(pages) % 4 == 0
+    assert all(_wines_on(p) or "Title" in p.extract_text() for p in pages)
 
 
 def test_headings_are_never_left_alone_at_the_bottom():

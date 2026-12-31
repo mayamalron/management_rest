@@ -1,34 +1,27 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { useCanEdit, useWines } from "../api/hooks";
-import { COLOR_ORDER, type Wine } from "../api/types";
+import type { Wine } from "../api/types";
+import { WineGroups } from "../components/WineGroups";
 import { WineName } from "../components/WineName";
 import { he } from "../i18n/he";
 import { formatILS } from "../lib/format";
 import { matchesWine } from "../lib/wines";
 
-/** The restaurant's wines grouped by color. Editors open a wine by tapping it. */
+/** The restaurant's wines by color and country. Editors open a wine by tapping it. */
 export function WinesPage() {
   const { data, isPending, isError, refetch } = useWines();
   const [query, setQuery] = useState("");
   const canEdit = useCanEdit();
 
-  const groups = useMemo(() => {
-    const filtered = (data ?? []).filter((w) => matchesWine(w, query));
-    return COLOR_ORDER.map((color) => ({
-      color,
-      wines: filtered.filter((w) => w.color === color),
-    })).filter((g) => g.wines.length > 0);
-  }, [data, query]);
-
-  const total = groups.reduce((n, g) => n + g.wines.length, 0);
+  const found = useMemo(() => (data ?? []).filter((w) => matchesWine(w, query)), [data, query]);
 
   return (
     <div className="mx-auto max-w-4xl">
       <div className="mb-4 flex items-center justify-between gap-4">
         <div className="flex items-baseline gap-3">
           <h1 className="text-2xl font-bold text-brand-900">{he.wines.title}</h1>
-          {data && <span className="text-sm text-stone-500">{he.wines.count(total)}</span>}
+          {data && <span className="text-sm text-stone-500">{he.wines.count(found.length)}</span>}
         </div>
         {canEdit && (
           <Link
@@ -57,25 +50,9 @@ export function WinesPage() {
           </button>
         </p>
       )}
-      {data && total === 0 && <p className="text-stone-500">{he.wines.empty}</p>}
+      {data && found.length === 0 && <p className="text-stone-500">{he.wines.empty}</p>}
 
-      <div className="space-y-8">
-        {groups.map((g) => (
-          <section key={g.color} aria-labelledby={`sec-${g.color}`}>
-            <h2
-              id={`sec-${g.color}`}
-              className="mb-2 border-b border-brand-200 pb-1 text-lg font-bold text-brand-800"
-            >
-              {he.colors[g.color]}
-            </h2>
-            <ul className="divide-y divide-stone-200">
-              {g.wines.map((w) => (
-                <WineRow key={w.id} wine={w} canEdit={canEdit} />
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
+      <WineGroups wines={found}>{(w) => <WineRow wine={w} canEdit={canEdit} />}</WineGroups>
     </div>
   );
 }
@@ -91,18 +68,12 @@ function WineRow({ wine: w, canEdit }: { wine: Wine; canEdit: boolean }) {
           <WineName wine={w} />
         </div>
         <div className="text-sm text-stone-500">
-          {[w.region, w.country].filter(Boolean).map((part, i) => (
+          {[w.region, w.grapes].filter(Boolean).map((part, i) => (
             <span key={i}>
-              {i > 0 && ", "}
+              {i > 0 && " · "}
               <bdi>{part}</bdi>
             </span>
           ))}
-          {w.grapes && (
-            <>
-              {" · "}
-              <bdi>{w.grapes}</bdi>
-            </>
-          )}
         </div>
       </div>
       <div className="shrink-0 text-end text-sm">
@@ -130,15 +101,11 @@ function WineRow({ wine: w, canEdit }: { wine: Wine; canEdit: boolean }) {
       </div>
     </>
   );
-  return (
-    <li>
-      {canEdit ? (
-        <Link to={`/wines/${w.id}`} className={`${layout} -mx-2 rounded-lg px-2 hover:bg-stone-100`}>
-          {content}
-        </Link>
-      ) : (
-        <div className={layout}>{content}</div>
-      )}
-    </li>
+  return canEdit ? (
+    <Link to={`/wines/${w.id}`} className={`${layout} -mx-2 rounded-lg px-2 hover:bg-stone-100`}>
+      {content}
+    </Link>
+  ) : (
+    <div className={layout}>{content}</div>
   );
 }

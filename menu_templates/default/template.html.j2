@@ -9,7 +9,7 @@
 <style>
 {{ font_css }}
 @page { size: {{ sheet.width_mm }}mm {{ sheet.height_mm }}mm; margin: 0; }
-:root { --page-w: {{ page.width_mm }}mm; --page-h: {{ page.height_mm }}mm; --base: {{ page.scale }}; --fit: 1; }
+:root { --page-w: {{ page.width_mm }}mm; --page-h: {{ page.height_mm }}mm; --base: {{ page.scale }}; --fit: 1; --lead: 1; }
 {{ css }}
 </style>
 </head>
@@ -26,7 +26,7 @@
     <div class="group">
       {% if group.country %}<h3>{{ group.country }}</h3>{% endif %}
       {% for wine in group.wines %}
-      <p class="row">{% for part in wine.parts[:-1] %}<bdi>{{ part }}</bdi>. {% endfor %}<span class="end"><bdi>{{ wine.parts[-1] }}</bdi>.<span class="price">{% if wine.glass %}כוס <bdi>{{ wine.glass }}</bdi> / {% endif %}<bdi>{{ wine.bottle }}</bdi></span></span></p>
+      <p class="row"><span class="text">{% for part in wine.parts %}<bdi>{{ part }}</bdi>.{{ " " if not loop.last }}{% endfor %}</span> <span class="price">{% if wine.glass %}כוס <bdi>{{ wine.glass }}</bdi> / {% endif %}<bdi>{{ wine.bottle }}</bdi></span></p>
       {% endfor %}
     </div>
     {% endfor %}

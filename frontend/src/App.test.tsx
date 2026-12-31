@@ -103,12 +103,12 @@ describe("auth flow", () => {
 });
 
 describe("layout", () => {
-  it("is RTL-ready with all five sections in the navigation", async () => {
+  it("is RTL-ready with all sections in the navigation", async () => {
     mockFetch((url) => (url === "/api/auth/me" ? { status: 200, body: me } : { status: 200, body: [] }));
     renderWithProviders(<App />, { route: "/pricing" });
     expect(await screen.findByRole("heading", { name: "תמחור" })).toBeInTheDocument();
     const [nav] = screen.getAllByRole("navigation");
-    for (const label of ["יינות", "תפריט", "חשבוניות", "מכירות ומלאי", "תמחור"]) {
+    for (const label of ["יינות", "תפריט", "מלאי", "חשבוניות", "מכירות", "תמחור"]) {
       expect(nav).toHaveTextContent(label);
     }
   });

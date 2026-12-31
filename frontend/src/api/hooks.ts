@@ -16,6 +16,7 @@ import type {
   PricePoint,
   SaleBatch,
   SalesInput,
+  StockLevel,
   StockMovement,
   Supplier,
   SupplierInput,
@@ -102,6 +103,27 @@ export function useSaveWine(id?: string) {
         body: JSON.stringify(body),
       }),
     onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.wines }),
+  });
+}
+
+/** Take a wine off the menu, or put it on. A wine that was never on it needs a listing. */
+export function useSetOnMenu(wineId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (change: { onMenu: boolean } | { listing: NonNullable<WineInput["listing"]> }) =>
+      "listing" in change
+        ? api<Wine>(`/wines/${wineId}/listing`, {
+            method: "PUT",
+            body: JSON.stringify(change.listing),
+          })
+        : api<Wine>(`/wines/${wineId}/on-menu`, {
+            method: "PUT",
+            body: JSON.stringify({ on_menu: change.onMenu }),
+          }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: queryKeys.menu });
+      return qc.invalidateQueries({ queryKey: queryKeys.wines, exact: true });
+    },
   });
 }
 
@@ -315,8 +337,9 @@ export function useDeleteInvoice() {
   });
 }
 
-export function useDashboard(days: number) {
+export function useDashboard(days: number, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: [...queryKeys.sales, "dashboard", days],
     queryFn: () => api<Dashboard>(`/sales/dashboard?days=${days}`),
     placeholderData: (previous) => previous,
@@ -328,6 +351,16 @@ export function useSaleBatches() {
   return useQuery({
     queryKey: [...queryKeys.sales, "batches"],
     queryFn: () => api<SaleBatch[]>("/sales/batches"),
+    staleTime: 0,
+  });
+}
+
+/** Bottles per wine id. A wine that is missing was never counted or received. */
+export function useStock() {
+  return useQuery({
+    queryKey: [...queryKeys.stock, "levels"],
+    queryFn: () => api<StockLevel[]>("/stock"),
+    select: (levels) => new Map(levels.map((l) => [l.wine_id, l])),
     staleTime: 0,
   });
 }

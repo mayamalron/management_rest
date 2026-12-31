@@ -83,6 +83,39 @@ def test_update_without_listing_leaves_it_alone_and_can_take_it_off_the_menu(api
     assert off["listing"]["is_active"] is False
 
 
+def test_take_off_the_menu_and_put_back(api):
+    w = api("POST", "/wines", WINE).json()
+    url = f"/wines/{w['id']}/on-menu"
+    off = api("PUT", url, {"on_menu": False})
+    assert off.status_code == 200 and not off.json()["listing"]["is_active"]
+    sections = api("GET", "/menu").json()["sections"]
+    assert w["listing"]["id"] not in [x["listing_id"] for s in sections for x in s["wines"]]
+    assert w["id"] in [x["id"] for x in api("GET", "/wines").json()]  # still in the wine list
+    assert api("PUT", url, {"on_menu": True}).json() == w  # same place, same price
+    assert _prices(api, w["id"]) == [("210.00", "48.00")]
+
+
+def test_wine_without_a_price_needs_one_to_join_the_menu(api):
+    w = api("POST", "/wines", WINE | {"listing": None}).json()
+    url = f"/wines/{w['id']}"
+    assert api("PUT", f"{url}/on-menu", {"on_menu": False}).status_code == 200
+    r = api("PUT", f"{url}/on-menu", {"on_menu": True})
+    assert r.status_code == 409 and r.json()["detail"] == "price_missing"
+    r = api("PUT", f"{url}/listing", {"section": "אדום", "bottle_price": "180"})
+    assert r.status_code == 200 and r.json()["listing"]["is_active"]
+    assert {k: v for k, v in r.json().items() if k != "listing"} == {
+        k: v for k, v in w.items() if k != "listing"
+    }
+    assert _prices(api, w["id"]) == [("180.00", None)]
+
+
+def test_archived_wine_cannot_join_the_menu(api):
+    w = api("POST", "/wines", WINE).json()
+    api("DELETE", f"/wines/{w['id']}")
+    assert api("PUT", f"/wines/{w['id']}/on-menu", {"on_menu": True}).status_code == 404
+    assert api("PUT", f"/wines/{w['id']}/listing", WINE["listing"]).status_code == 404
+
+
 def test_duplicate_wine_rejected(api):
     w = api("POST", "/wines", WINE).json()
     r = api("POST", "/wines", WINE)
