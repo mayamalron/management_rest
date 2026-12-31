@@ -13,7 +13,7 @@ See [SPEC.md](SPEC.md) for the full product & technical spec.
 | 3 | Menu PDF: booklet template, preview, ordering, history | ✅ Done |
 | 4 | Invoice upload → AI extraction → review → confirm | ✅ Done |
 | 5 | Sales & stock: manual entry, POS import, stock count, dashboard | ✅ Done |
-| 6 | Pricing: margins, flags, other restaurants' prices, AI advice | ✅ Done (in review) |
+| 6 | Pricing: margins, flags, other restaurants' prices, AI advice | ✅ Done |
 
 ## Stack
 
@@ -36,6 +36,10 @@ docker compose exec api python -m app.seed   # restaurant, owner user, 114 wines
 - API docs (Swagger): http://localhost:8000/docs
 - Re-create the demo data: `docker compose exec api python -m app.seed --reset`
 - Add wines that are new in `menu.json` to an existing restaurant, without touching prices or details it already has: `docker compose exec api python -m app.seed --add-missing`
+
+## Run it on a server
+
+See [`deploy/README.md`](deploy/README.md): HTTPS, nightly backups, moving the data and updating.
 
 ## Using the app
 
