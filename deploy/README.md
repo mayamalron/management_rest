@@ -27,6 +27,7 @@ Edit `.env`. The server uses these; leave the others as they are:
 | `POSTGRES_PASSWORD` | `openssl rand -hex 24` (letters and digits only) |
 | `JWT_SECRET` | `openssl rand -hex 32`. Not the one from your computer |
 | `ANTHROPIC_API_KEY` | optional |
+| `INVOICE_EMAIL`, `INVOICE_EMAIL_PASSWORD` | optional: [invoices by email](MAILBOX.md) |
 
 Then start it. The HTTPS certificate is created by itself once the domain points to the server.
 
