@@ -7,7 +7,7 @@ One Linux server with Docker runs everything: the app, the database, HTTPS and n
 - A server with Ubuntu 24.04, 2 CPUs and 4 GB of memory. Turn on the provider's own server backups too: the nightly backups are on the same disk.
 - A domain name such as `wine.example.com`, with a DNS **A record** pointing to the server's IP address.
 - In the provider's firewall, open only ports 22 (SSH, ideally only from your address), 80 and 443.
-- Confirm with Fontef that the Tel Aviv licence covers web use. Without the font files the app uses Heebo.
+- The Tel Aviv font needs a Fontef website licence registered for this domain. Without the font files the app uses Heebo.
 
 ## First time
 
@@ -41,7 +41,7 @@ On your computer, in the project folder. The first command prints the folder it 
 ```bash
 deploy/export.sh
 scp -r backups/NAME USER@SERVER:management_rest/backups/
-scp frontend/public/fonts/*.otf USER@SERVER:management_rest/frontend/public/fonts/
+scp frontend/public/fonts/*.woff2 USER@SERVER:management_rest/frontend/public/fonts/
 ```
 
 On the server:
