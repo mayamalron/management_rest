@@ -32,6 +32,18 @@ services:
       db:
         condition: service_healthy
 
+  # Takes in invoices sent by email, if a mailbox is set in .env
+  mailbox:
+    build: ./backend
+    env_file: .env
+    command: python -m app.mailbox
+    init: true
+    volumes:
+      - ./backend:/app
+      - storage:/app/storage
+    depends_on:
+      - api
+
   web:
     build: ./frontend
     environment:

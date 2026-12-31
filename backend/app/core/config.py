@@ -27,10 +27,19 @@ class Settings(BaseSettings):
     anthropic_api_key: str | None = None
     anthropic_model: str = "claude-opus-5-5"
 
+    # The mailbox suppliers send invoices to. Empty: invoices are only uploaded.
+    invoice_email: str = ""
+    invoice_email_password: str = ""
+    invoice_imap_host: str = "imap.gmail.com"
+
     default_vat_percent: Decimal = Decimal(18)  # when an invoice doesn't print the rate
     # Suggested menu price = cost before VAT x this, until enough wines have a cost and a price.
     default_markup: Decimal = Decimal(3)
     glasses_per_bottle: Decimal = Field(default=Decimal(5), gt=0)  # of 750 ml
+
+    @property
+    def invoice_mailbox_set(self) -> bool:
+        return bool(self.invoice_email and self.invoice_email_password)
 
     @property
     def cors_origin_list(self) -> list[str]:

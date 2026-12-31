@@ -13,7 +13,7 @@ read -r answer
 
 echo "Backing up the current data first"
 $dc run --rm --no-deps -T backup sh /deploy/backup.sh once </dev/null
-$dc stop api
+$dc stop api mailbox
 trap '$dc up -d' EXIT # whatever happens, start the app again
 # Into a new database first: if that fails, the current one is untouched.
 $dc exec -T db sh -c 'psql -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres -c "drop database if exists restoring" -c "create database restoring"

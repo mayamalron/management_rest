@@ -5,6 +5,7 @@ from sqlalchemy import text
 from app.api import (
     auth,
     competitors,
+    invoice_mail,
     invoices,
     listings,
     menu,
@@ -45,6 +46,7 @@ def create_app() -> FastAPI:
         listings,
         menu,
         invoices,
+        invoice_mail,
         sales,
         stock,
         pricing,

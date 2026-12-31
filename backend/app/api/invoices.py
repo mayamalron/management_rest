@@ -1,6 +1,5 @@
 """Supplier invoices. Owners and sommeliers only: invoices show costs."""
 
-import hashlib
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Response, UploadFile, status
@@ -22,8 +21,9 @@ from app.schemas.invoice import (
     LineOut,
     WineDraft,
 )
+from app.services import invoice_intake as intake
 from app.services import invoices as service
-from app.services.invoice_files import EXTENSIONS, MAX_BYTES, InvalidFile, read_file
+from app.services.invoice_files import MAX_BYTES, InvalidFile, read_file
 from app.services.invoice_math import line_adds_up
 from app.services.wine_matching import match_lines
 
@@ -35,7 +35,9 @@ def _get(db: Session, invoice_id: uuid.UUID, *, lock: bool = False) -> Invoice:
         db.execute(select(Invoice.id).where(Invoice.id == invoice_id).with_for_update())
     invoice = db.scalar(
         select(Invoice)
-        .options(joinedload(Invoice.supplier), selectinload(Invoice.lines))
+        .options(
+            joinedload(Invoice.supplier), joinedload(Invoice.email), selectinload(Invoice.lines)
+        )
         .where(Invoice.id == invoice_id)
         .execution_options(populate_existing=True)
     )
@@ -60,6 +62,7 @@ def _item(i: Invoice) -> dict:
         "invoice_date": i.invoice_date,
         "total_amount": i.total_amount,
         "filename": i.original_filename,
+        "email_from": i.email.sender if i.email else None,
         "created_at": i.created_at,
     }
 
@@ -100,19 +103,11 @@ def _out(db: Session, i: Invoice) -> InvoiceOut:
     )
 
 
-def _folder(invoice: Invoice) -> str:
-    return f"invoices/{invoice.restaurant_id}/{invoice.id}"
-
-
-def _page_key(invoice: Invoice, number: int) -> str:
-    return f"{_folder(invoice)}/page-{number}.jpg"
-
-
 @router.get("", response_model=list[InvoiceListItem])
 def list_invoices(db: Session = Depends(get_db), _user: User = Depends(menu_editor)) -> list:
     stmt = (
         select(Invoice)
-        .options(joinedload(Invoice.supplier))
+        .options(joinedload(Invoice.supplier), joinedload(Invoice.email))
         .order_by(Invoice.created_at.desc())
         .limit(200)
     )
@@ -130,27 +125,13 @@ def upload(
     data = file.file.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
         raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, detail="file_too_large")
-    digest = hashlib.sha256(data).hexdigest()
-    if db.scalar(select(Invoice.id).where(Invoice.file_hash == digest).limit(1)):
+    if intake.already_have(db, data):
         raise _conflict("invoice_file_exists")
     try:
         parsed = read_file(data)
     except InvalidFile as e:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=e.code) from None
-
-    invoice = Invoice(
-        id=uuid.uuid4(),
-        restaurant_id=user.restaurant_id,
-        original_filename=(file.filename or "").replace("\x00", "")[-300:] or None,
-        media_type=parsed.media_type,
-        file_hash=digest,
-        page_count=len(parsed.pages),
-    )
-    invoice.original_file_path = f"{_folder(invoice)}/original.{EXTENSIONS[parsed.media_type]}"
-    storage.save(invoice.original_file_path, data)
-    for number, page in enumerate(parsed.pages, start=1):
-        storage.save(_page_key(invoice, number), page)
-    db.add(invoice)
+    invoice = intake.store(db, storage, user.restaurant_id, data, parsed, file.filename)
     db.commit()
     return _out(db, _get(db, invoice.id))
 
@@ -171,7 +152,7 @@ def page_image(
     storage: Storage = Depends(get_storage),
 ) -> Response:
     try:
-        data = storage.read(_page_key(_get(db, invoice_id), number))
+        data = storage.read(intake.page_key(_get(db, invoice_id), number))
     except FileNotFoundError:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="invoice_not_found") from None
     return Response(
@@ -242,7 +223,7 @@ def _read_and_match(db: Session, invoice: Invoice, storage: Storage, ai: Invoice
     if invoice.media_type == "application/pdf":
         key, media_type = invoice.original_file_path, "application/pdf"
     else:  # upright and of a size and type the AI accepts
-        key, media_type = _page_key(invoice, 1), "image/jpeg"
+        key, media_type = intake.page_key(invoice, 1), "image/jpeg"
     db.commit()  # don't hold a connection while the AI works
     reply = ai.read_invoice(storage.read(key), media_type)
     extracted = reply.output
@@ -316,7 +297,7 @@ def delete_invoice(
     invoice = _get(db, invoice_id, lock=True)
     if invoice.status == InvoiceStatus.confirmed:
         raise _conflict("invoice_already_confirmed")
-    keys = [_page_key(invoice, n) for n in range(1, invoice.page_count + 1)]
+    keys = [intake.page_key(invoice, n) for n in range(1, invoice.page_count + 1)]
     keys.append(invoice.original_file_path)
     db.delete(invoice)
     db.commit()

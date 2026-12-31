@@ -107,6 +107,7 @@ class InvoiceListItem(BaseModel):
     invoice_date: date | None
     total_amount: Decimal | None
     filename: str | None
+    email_from: str | None  # who sent it, if it came by email
     created_at: datetime
 
 

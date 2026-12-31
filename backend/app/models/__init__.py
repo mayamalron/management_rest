@@ -15,6 +15,7 @@ from app.models.enums import (
 )
 from app.models.inventory import CompetitorPrice, PosItem, Sale, SaleBatch, StockMovement
 from app.models.invoice import Invoice, InvoiceLine
+from app.models.mail import Mailbox, MailMessage
 from app.models.menu import GeneratedMenu, MenuSettings
 from app.models.pricing import PriceSuggestion, PricingSettings
 from app.models.restaurant import Restaurant, User
@@ -29,6 +30,8 @@ __all__ = [
     "InvoiceLine",
     "InvoiceStatus",
     "LineAction",
+    "MailMessage",
+    "Mailbox",
     "MenuListing",
     "MenuPriceHistory",
     "MenuSettings",

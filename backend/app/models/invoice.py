@@ -9,6 +9,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, IdMixin, Money, Quantity, TenantMixin, TimestampMixin, str_enum
 from app.models.enums import DocumentType, InvoiceStatus, LineAction
+from app.models.mail import MailMessage
 from app.models.wine import Supplier, Wine
 
 
@@ -35,6 +36,9 @@ class Invoice(IdMixin, TenantMixin, TimestampMixin, Base):
     original_filename: Mapped[str | None] = mapped_column(String(300))
     media_type: Mapped[str] = mapped_column(String(50))
     file_hash: Mapped[str] = mapped_column(String(64), index=True)  # spots a repeated upload
+    email_id: Mapped[uuid.UUID | None] = mapped_column(  # the email it came in
+        ForeignKey("mail_messages.id", ondelete="SET NULL"), index=True
+    )
     page_count: Mapped[int] = mapped_column(Integer)
     status: Mapped[InvoiceStatus] = mapped_column(
         str_enum(InvoiceStatus, "invoice_status"), default=InvoiceStatus.uploaded
@@ -54,6 +58,7 @@ class Invoice(IdMixin, TenantMixin, TimestampMixin, Base):
     )
 
     supplier: Mapped[Supplier | None] = relationship()
+    email: Mapped[MailMessage | None] = relationship()
     lines: Mapped[list["InvoiceLine"]] = relationship(
         back_populates="invoice", order_by="InvoiceLine.line_no", cascade="all, delete-orphan"
     )
